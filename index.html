@@ -19,26 +19,24 @@ a:before{content:"";position:absolute;inset:-4px}
 a:focus-visible,a:active{background:#125992;color:white}
 @media(hover:hover){a:hover{background:#125992;color:white}}
 @media(max-height:480px){a{height:29px;font-size:13px}}
+.node{align-content:center;gap:.32em;text-align:center}
+.node small{font-size:.73em;font-weight:500;white-space:nowrap;letter-spacing:-.02em}
+@media(max-height:480px){.node small{font-size:.7em}}
 </style>
 <main tabindex="0" aria-label="AI Tea House 制作の流れ">
 <article>
 <svg aria-hidden="true"></svg>
-<span class="node">既存の茶室</span><span class="edge">抽出</span>
-<span class="node">立面図</span><span class="edge">生成</span>
-<span class="node">AI生成画像</span><span class="edge">解釈</span>
-<span class="node">図面・模型</span><span class="edge">構築</span>
-<span class="node">実寸の茶室</span><span class="edge">記録</span>
-<span class="node">3Dスキャン</span>
-<section aria-label="Day 0"><span class="node">Day 0</span>
+<div class="process"></div>
+<section aria-label="Day 0"><span class="node">Day 0<small>制作開始</small></span>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990327276536856576?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 0 12:58 の3Dスキャン">12:58</a></section>
-<section aria-label="Day 1"><span class="node">Day 1</span>
+<section aria-label="Day 1"><span class="node">Day 1<small>組立</small></span>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990327959491182592?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 08:57 の3Dスキャン">08:57</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990328496508895232?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 09:32 の3Dスキャン">09:32</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990328855960748032?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 10:44 の3Dスキャン">10:44</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990321590381838336?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 12:27 の3Dスキャン">12:27</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990329232948985856?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 14:10 の3Dスキャン">14:10</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990112772280549376?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 15:17 の3Dスキャン">15:17</a></section>
-<section aria-label="Day 2"><span class="node">Day 2</span>
+<section aria-label="Day 2"><span class="node">Day 2<small>完成</small></span>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1995058127766028288?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 2 13:00 の3Dスキャン">13:00</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990113442811346944?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 2 13:31 の3Dスキャン">13:31</a></section>
 </article></main>
@@ -48,23 +46,85 @@ const place=(item,x,y,d)=>{item.style.left=x+'px';item.style.top=y+'px';if(d)ite
 function layout(){
  const w=main.clientWidth,h=main.clientHeight,mid=h/2
  const ratio=main.scrollLeft/Math.max(1,main.scrollWidth-w)
- const s=Math.min(1.35,Math.max(.84,w/402),Math.max(.85,h/480))
+ const s=Math.min(1.35,Math.max(.84,w/402),Math.max(.68,h/480))
  chart.style.fontSize=16*s+'px'
- const margin=Math.max(22,Math.min(110,w*.075)),gap=110*s
- let x=margin,lines=''
+ const margin=Math.max(22,Math.min(110,w*.075))
+ let x=margin,lines='<defs><marker id="tip" orient="auto" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7"><path d="M1 2 L6 7 1 12" stroke="#bfcedb" stroke-width="1.2" fill="none"/></marker></defs>'
  function path(d){lines+='<path d="'+d+'"/>'}
  function arrow(x1,y1,x2,y2){
   const v=x2-7,c=(x1+v)/2,dy=y2-y1,r=Math.min(9,Math.abs(dy)/2,(v-x1)/3),a=Math.sign(dy)*r
   path('M'+x1+' '+y1+' H'+(c-r)+' q'+r+' 0 '+r+' '+a+' V'+(y2-a)+' q0 '+a+' '+r+' '+a+' H'+v+' m-5 -5 l5 5 -5 5')
  }
- const nodes=chart.querySelectorAll(':scope > .node'),edges=chart.querySelectorAll('.edge')
- nodes.forEach((el,i)=>{
-  const d=[112,78,112,112,112,114][i]*s
-  place(el,x+d/2,mid,d);x+=d
-  if(edges[i]){arrow(x,mid,x+gap,mid);place(edges[i],x+gap/2,mid);x+=gap}
- })
- const compact=h<=480,step=Math.min(64,Math.max(compact?31:44,(h-60)/10))
- const dayD=Math.min(70*s,step*1.6), space=Math.max(26,Math.min(87,(w-114*s-dayD-82-1.55*margin)/2)),dayX=x+space+dayD/2
+ const layer=chart.querySelector('.process')
+ layer.replaceChildren()
+ const pitch=Math.min(137*s,(h-32)/4)
+ function node(X,Y,d,title,note='',kind='node'){
+   const item=document.createElement('span')
+   item.className=kind
+   item.append(title)
+   if(note){
+     const sub=document.createElement('small')
+     sub.textContent=note
+     item.append(sub)
+   }
+   layer.append(item)
+   const cx=margin+X*s,cy=mid+Y*pitch
+   place(item,cx,cy,d*s)
+   return {cx,cy,r:d*s/2}
+ }
+ function connect(from,to,label='',dashed=false){
+   const {cx:a,cy:b,r:ra}=from,{cx:c,cy:d,r:rb}=to
+   const angle=Math.atan2(d-b,c-a)*.66
+   const x1=a+ra*Math.cos(angle),y1=b+ra*Math.sin(angle)
+   const x2=c-rb*Math.cos(angle),y2=d-rb*Math.sin(angle)
+   const k=(x2-x1)*.55
+   const curve='M'+x1+' '+y1+' C'+(x1+k)+' '+y1+' '+(x2-k)+' '+y2+' '+x2+' '+y2
+   lines+='<path d="'+curve+'" '+(dashed?'stroke-dasharray="3 4"':'')+' marker-end="url(#tip)"/>'
+   if(label)node(((x1+x2)/2-margin)/s,((y1+y2)/2-mid)/pitch,0,label,'','edge')
+ }
+ const tea=node(58,-.5,112,'既存の茶室')
+ const training=node(58,1.5,112,'京都の茶室','4軒')
+ const elevations=node(252,-.5,94,'立面図','4面')
+ const masks=node(252,-1.5,94,'マスク','4枚')
+ const prompt=node(252,.5,108,'プロンプト','茶室の特徴')
+ const data=node(252,1.5,108,'学習データ','立面図')
+ connect(tea,masks)
+ connect(tea,elevations)
+ connect(tea,prompt)
+ connect(training,data)
+ const first=node(450,0,134,'生成 I','Stable Diffusion')
+ connect(masks,first,'',true)
+ connect(elevations,first)
+ connect(prompt,first,'',true)
+ connect(data,first,'',true)
+ function round(start,X,count,choice){
+   ;['東','西','南','北'].forEach((side,i)=>{
+     const images=node(X,i-1.5,88,side+'面',count+'枚')
+     connect(start,images)
+     connect(images,choice)
+   })
+ }
+ const ai=node(808,0,118,'AIが選択','各面1枚')
+ round(first,630,100,ai)
+ const second=node(1004,0,124,'生成 II','Gemini')
+ const materials=node(1004,-1.48,116,'プロンプト','既製建材を指定')
+ connect(ai,second)
+ const v=materials.cy+materials.r,stop=second.cy-second.r
+ lines+='<path d="M'+materials.cx+' '+v+' V'+stop+'" stroke-dasharray="3 4" marker-end="url(#tip)"/>'
+ const human=node(1364,0,138,'人が選択','施工性から各面1枚')
+ round(second,1184,50,human)
+ const plans=node(1584,-.62,100,'設計図面')
+ const model=node(1584,.62,108,'起こし絵図')
+ connect(human,plans,'解釈')
+ connect(human,model,'解釈')
+ const build=node(1778,0,110,'実寸制作')
+ connect(plans,build)
+ connect(model,build)
+ const scans=node(2000,0,114,'3Dスキャン')
+ connect(build,scans,'記録')
+ x=scans.cx+scans.r
+ const compact=h<=480,step=Math.min(64,Math.min((h-44)/8.6,Math.max(compact?31:44,(h-60)/10)))
+ const dayD=Math.min(74*s,step*1.85), space=Math.max(26,Math.min(87,(w-114*s-dayD-82-1.55*margin)/2)),dayX=x+space+dayD/2
  const timeX=dayX+dayD/2+space+41
  chart.querySelectorAll('section').forEach((group,i)=>{
    const y=mid+[-4,-.5,3.5][i]*step
