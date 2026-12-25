@@ -2,124 +2,41 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tea House — うつし · Study 08</title>
+<title>AI Tea House — うつし · Study 09</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f8f7f2;color:#191917;font:14px Arial,"Hiragino Sans","Noto Sans JP",sans-serif}
-main{height:100dvh;display:flex;align-items:center;overflow:auto hidden;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
-main::-webkit-scrollbar{display:none}
-main:active{cursor:grabbing}
-article{position:relative;flex:none;margin:auto}
-svg{display:block;width:100%;height:100%;fill:currentColor}
-text{text-anchor:middle;stroke:none;font-weight:600}
-.name{font-size:16px}
-.verb{font-size:14px;paint-order:stroke;stroke:#f8f7f2;stroke-width:11;stroke-linejoin:round;font-weight:500}
-.en{font: bold 11px Arial;letter-spacing:1px}
-.wire{fill:none;stroke:currentColor;stroke-width:1.25;marker-end:url(#arrow)}
-section{position:absolute;left:73%;width:24%;display:grid;grid-template-columns:repeat(3,1fr);gap:.45em .6em}
-section:nth-of-type(1){top:22%}
-section:nth-of-type(2){top:43%}
-section:nth-of-type(3){top:73%}
-.node{grid-column:1/-1;font-size:1.04em;font-weight:600}
-small{display:block;font-size:.82em;font-weight:500;margin-top:.3em}
-a{color:inherit;background:#f8f7f2;border:0;border-bottom:1px solid #aaa;display:flex;gap:5px;align-items:center;justify-content:center;width:94%;height:3em;font:600 1em monospace;text-decoration:none;position:relative}
-a:after{content:'↗';font:normal .94em Arial}
-a:before{content:'';position:absolute;inset:-4px}
-a:hover,a:focus-visible,a:active{background:#191917;color:white}
-@media(max-height:480px){a{font-size:1.23em;width:100%}.name{font-size:18px}.verb{font-size:16px}.en{font-size:14px;letter-spacing:0}}
+body{margin:0;background:white;color:#151515;font:15px/1.4 Arial,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{height:100dvh;display:grid;place-items:center;overflow:hidden}
+article{position:relative;width:min(100%,760px);height:min(56vh,390px)}
+svg{width:100%;height:100%;position:absolute;inset:0;overflow:visible;fill:none;stroke:#292929;stroke-width:1}
+.word{position:absolute;white-space:nowrap;transform:translate(-50%,-50%);background:white;padding:3px 7px}
+strong{font-size:1.13em}
+.action{color:#555;font-size:.84em}
+button,a{font:inherit;cursor:pointer;color:inherit;background:white;border:0;white-space:nowrap;text-underline-offset:5px}
+button{min-height:44px;padding:0 8px}
+button:hover,a:hover{color:#777}
+#open{text-decoration:underline;font-size:.93em}
+dialog{border:0;padding:0;width:min(94vw,440px);max-width:none;max-height:100dvh;color:inherit}
+dialog::backdrop{background:white}
+header{display:flex;align-items:center;justify-content:space-between;margin:0 8px 1.4em}
+section{display:grid;grid-template-columns:1.2fr repeat(3,1fr);align-items:center;text-align:center;margin:12px 0}
+.node{grid-row:1;align-self:center;grid-column:1;text-align:left;padding-left:8px}
+a{display:grid;align-items:center;height:44px;font-variant-numeric:tabular-nums}
+a:nth-of-type(4){grid-column:2}
+@media(max-width:580px){body{font-size:14px}article{height:min(64vh,470px)}}
+@media(max-height:450px){article{height:83vh}header,section{margin:0 4px}}
 </style>
-<main tabindex="0" aria-label="うつしと制作の記録">
-<article>
-<svg viewBox="0 0 1280 660" role="img" aria-label="既存の茶室から立面図、AI生成像、設計図面、起こし絵図を経て新たな茶室へ。制作の様子を3Dスキャンに写す。">
-<defs>
- <marker id="arrow" orient="auto" markerWidth="9" markerHeight="8" refX="8" refY="4"><path d="M0 1L8 4 0 7Z"/></marker>
-</defs>
-<g id="grid" stroke="#191917" fill="none"></g>
-<g transform="translate(48 0)">
- <text y="145">実体</text><text class="en" y="165">PHYSICAL</text>
- <text y="345">図面</text><text class="en" y="365">DRAWING</text>
- <text y="545">デジタル</text><text class="en" y="565">DIGITAL</text>
-</g>
-<path class="wire" stroke-dasharray="5 4" d="M222 112L264 72H699L729 110"/>
-<text class="verb" id="utsushi" x="480" y="77" style="font-size:18px;font-weight:bold;letter-spacing:4px">うつし</text>
-<g class="wire">
- <path d="M175 219V294"/><path d="M210 404L302 503"/>
- <path d="M409 505L497 406"/><path d="M535 300V221"/>
- <path d="M603 148H716"/><path d="M785 219V520"/>
- <path style="marker-end:none" d="M848 543H895V153H920M895 292H920M895 490H920"/>
-</g>
-<g class="verb">
- <text class="verb" x="175" y="264">写す</text>
- <text class="verb" x="254" y="460">生成する</text>
- <text class="verb" x="456" y="460" style="font-weight:800">読み替える</text>
- <text class="verb" x="535" y="264">起こす</text>
- <text class="verb" x="659" y="153">実寸に写す</text>
- <text class="verb" x="785" y="350">写す</text>
-</g>
-<g stroke="currentColor" stroke-width="1.35" fill="#f8f7f2" stroke-linejoin="round">
-<!-- Konnichian, main slope and lower volume -->
-<g transform="translate(175 145) scale(-1 1)">
- <path d="M-53 -21L10 -4V36L-53 19ZM10 -4L48 -23V17L10 36Z"/>
- <path d="M-66 -39L-23 -51L57 -19L12 1Z" fill="currentColor"/>
- <path d="M-66 -39L12 1L-53 -16Z" fill="#777"/>
- <path d="M-53 -16L-32 -10V24L-53 19Z" fill="none"/>
- <path d="M-53 -16V28M-32 -10V32M10 -1V44M-53 19L10 36M-30 2L-5 8V25L-30 19Z"/>
- <path d="M-27 3L-27 20M-21 4V21M-15 6V23M-10 7V24M-30 8L-5 14M-30 14L-5 20" stroke-width=".8"/>
- <path d="M11 3L35 10V42L11 36ZM35 10L57 -1V31L35 42Z"/>
- <path d="M6 2L31 -10L63 0L36 13Z" fill="#bbb"/>
- <path d="M35 19L57 8M35 32L57 21M41 16V29M47 13V26M52 11V23"/>
-</g>
-<!-- West, same frame before and after generation -->
-<g transform="translate(175 339) scale(.92)">
- <path d="M-59 -9L40 -39V28H-29V-18M-29 28V41M-34 41H-24M-8 -24V5H40M-8 -18H40M15 -18V5"/>
- <path d="M-2 -18V5M4 -18V5M10 -18V5M-8 -12H15M-8 -6H15M-8 0H15" stroke-width=".85"/>
-</g>
-<g transform="translate(355 545)">
- <path d="M-59 -9L40 -39V28H-29V-18Z" fill="#ccc"/>
- <path d="M-29 -18L40 -39V-18Z" fill="currentColor"/>
- <path d="M-29 -16H40V5H-29Z"/>
- <path d="M-8 -16V5M24 -16V5M-29 5H40M-29 28V41M-34 41H-24"/>
- <path d="M-25 -16V5M-20 -16V5M-14 -16V5M-3 -16V5M3 -16V5M9 -16V5M15 -16V5M20 -16V5M-29 -11H24M-29 -6H24M-29 -1H24" stroke-width=".8"/>
- <path d="M-17 6H-8V28H-17ZM24 6H32V28H24Z" fill="#777" stroke="none"/>
- <path d="M-8 13H0V28H-8ZM13 6H24V28H13Z" fill="currentColor"/>
-</g>
-<g transform="translate(535 341) scale(.9)">
- <path d="M-30 -42H16V-16H30V42H-30Z" stroke-width="2.4"/>
- <path d="M-30 -16H16M-30 13H30M0 0H15V13H0Z"/>
-</g>
-<!-- Folded paper model with the smaller roof in place -->
-<g transform="translate(535 142)">
- <path d="M-63 10L-10 -28L64 -4L11 47Z" stroke="#aaa"/>
- <path d="M-47 22V-12L-14 -46V-5ZM-14 -46L32 -31V11L-14 -5Z"/>
- <path d="M-47 22L-14 -5L32 11L3 38Z" fill="#e6e5df"/>
- <path d="M-41 -10L-21 -30V-17L-41 2ZM-3 -22L16 -16V-3L-3 -9Z"/>
- <path d="M-35 -16V-4M-28 -23V-10M-41 -4L-21 -24M3 -20V-7M10 -18V-5M-3 -16L16 -10" stroke-width=".75"/>
- <path d="M-47 -12L3 4V38L-47 22V17L-23 25V-4Z"/>
- <path d="M-19 3L0 9V23L-19 17ZM3 4L32 -31V11L3 38Z"/>
- <path d="M-13 5V19M-6 7V21M-19 10L0 16" stroke-width=".85"/>
- <path d="M10 1L35 14V33L10 29ZM35 14L55 -6V14L35 33Z"/>
- <path d="M7 1L30 -26L60 -7L35 18Z"/>
-</g>
-<g transform="translate(785 142) scale(-1 1)">
- <path d="M-53 -39L13 -16V36L-53 24Z"/>
- <path d="M-53 -39L13 -16L-53 -21Z" fill="#555"/>
- <path d="M-53 4L13 10V36L-53 24Z" fill="#ddd"/>
- <path d="M-45 5L-33 6V28L-45 26ZM-25 7L-15 8V31L-25 29Z" fill="#999" stroke="none"/>
- <path d="M-11 12L-5 13V33L-11 32Z" fill="currentColor"/>
- <path d="M-40 -17L9 -12V9L-40 4Z"/>
- <path d="M-34 -16V5M-28 -16V5M-22 -15V6M-16 -15V6M-10 -14V7M-4 -13V8M2 -13V8M-40 -12L9 -7M-40 -7L9 -2M-40 -2L9 3" stroke-width=".85"/>
- <path d="M-16 -15V6M13 36L57 13M57 -15V22M13 -16V46M-53 24V34M-56 26L13 39L60 15M-24 31V39M37 24V33"/>
- <path d="M22 -10L39 -16V5L22 13ZM45 -15L57 -21V13L45 19Z" fill="#ccc"/>
- <path d="M-61 -42L-20 -50L63 -23L34 -7ZM34 -7L-61 -42" fill="#fff"/>
- <path d="M-56 -38L32 -6M13 -15L35 -6V24"/>
-</g>
-</g>
-<g class="name">
- <text x="175" y="211">今日庵</text><text x="535" y="211">起こし絵図</text><text x="785" y="211">新たな茶室</text>
- <text x="175" y="396">西立面図</text><text x="535" y="396">設計図面</text>
- <text x="355" y="611">AI生成像</text></g>
-<text x="785" y="548" class="name">3Dスキャン</text>
-</svg>
+<main><article aria-label="今日庵から新たな茶室へのうつし">
+<svg aria-hidden="true"><defs><marker id="tip" orient="auto" markerWidth="8" markerHeight="7" refX="7" refY="3.5"><path stroke="none" fill="#292929" d="M0 1L7 3.5L0 6Z"/></marker></defs><g></g></svg>
+<strong class="word" id="old">今日庵</strong>
+<span class="word" id="elevation">立面図</span>
+<span class="word" id="ai">AI生成像</span>
+<span class="word" id="drawing">設計図面</span>
+<span class="word" id="model">起こし絵図</span>
+<strong class="word" id="built">新たな茶室</strong>
+<button class="word" id="open" aria-haspopup="dialog">3Dスキャン ＋</button>
+</article></main>
+<dialog aria-labelledby="title"><header><strong id="title">3Dスキャン</strong><button id="back">閉じる ×</button></header>
 <section aria-label="Day 0"><span class="node">制作開始</span>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990327276536856576?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 0 12:58 の3Dスキャン">12:58</a></section>
 <section aria-label="Day 1"><span class="node">1日目</span>
@@ -132,32 +49,45 @@ a:hover,a:focus-visible,a:active{background:#191917;color:white}
 <section aria-label="Day 2"><span class="node">2日目</span>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1995058127766028288?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 2 13:00 の3Dスキャン">13:00</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990113442811346944?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 2 13:31 の3Dスキャン">13:31</a></section>
-</article></main>
+</dialog>
 <script>
-const main=document.querySelector('main'), chart=document.querySelector('article')
-document.querySelector('#grid').innerHTML='<path opacity=".22" d="M20 245H848M20 445H848"/>'
-function layout(){
- const w=main.clientWidth,h=main.clientHeight
- const ratio=main.scrollLeft/Math.max(1,main.scrollWidth-w)
- const scale=Math.min(1.45,h/670,Math.max(Math.min(.91,w/365),w/1300))
- document.querySelector("#utsushi").setAttribute("x",Math.min(480,w/scale-58)) 
- chart.style.width=1280*scale+'px'
- chart.style.height=660*scale+'px'
- chart.style.fontSize=14*scale+'px'
- main.scrollLeft=ratio*Math.max(0,main.scrollWidth-w)
+const chart=document.querySelector('article'), lines=chart.querySelector('g')
+const scans=document.querySelector('dialog')
+document.querySelector('#open').onclick=()=>scans.showModal()
+document.querySelector('#back').onclick=()=>scans.close()
+scans.onclick=e=>{if(e.target===scans)scans.close()}
+function draw(){
+ const w=chart.clientWidth,h=chart.clientHeight,narrow=w<690
+ const x=narrow?w*.2:w*.135, y=narrow?h*.29:h*.08
+ const r=narrow?w-x:w*.67, b=narrow?h*.95:h*.92,m=(y+b)/2
+ chart.querySelectorAll('.action').forEach(e=>e.remove())
+ function put(id,u,v){
+  const el=document.getElementById(id)
+  el.style.left=u+'px';el.style.top=v+'px'
+  return {u,v,dx:el.offsetWidth/2,dy:el.offsetHeight/2}
+ }
+ const a=put('old',x,y),f=put('built',r,y)
+ const c=put('ai',x,b),d=put('drawing',r,b)
+ const l=put('elevation',x,m),p=put('model',r,m)
+ const s=put('open',narrow?r:w*.907,narrow?h*.025:y)
+ let paths=''
+ function connect(A,B,word,dash=false){
+  const i=Math.sign(B.u-A.u),j=Math.sign(B.v-A.v)
+  let x1=A.u+i*A.dx,y1=A.v+j*A.dy,x2=B.u-i*(B.dx+2),y2=B.v-j*(B.dy+2)
+  paths+='<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" marker-end="url(#tip)" '+(dash?'stroke-dasharray="3 4"':'')+'/>'
+  if(word){
+   const el=document.createElement('span')
+   el.className='word action'
+   el.textContent=word
+   el.style.left=(x1+x2)/2+'px';el.style.top=(y1+y2)/2+'px'
+   chart.append(el)
+  }
+ }
+ connect(a,f,'うつし',true)
+ connect(a,l,'写す');connect(l,c,'生成する');connect(c,d,'読み替える')
+ connect(d,p,'起こす');connect(p,f,'実寸に写す')
+ connect(f,s,narrow&&h<355?"":"写す")
+ lines.innerHTML=paths
 }
-layout()
-new ResizeObserver(layout).observe(main)
-main.addEventListener('wheel',e=>{
- if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();main.scrollLeft+=e.deltaY*(e.deltaMode?20:1)}
-},{passive:false})
-let drag
-main.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button===0)drag=[e.clientX,main.scrollLeft]}
-main.onpointermove=e=>{
- if(!drag||!e.buttons)return
- const dx=drag[0]-e.clientX
- if(Math.abs(dx)>4){main.setPointerCapture(e.pointerId);main.scrollLeft=drag[1]+dx}
-}
-window.onpointerup=window.onpointercancel=()=>drag=null
+new ResizeObserver(draw).observe(chart)
 </script></html>
-
