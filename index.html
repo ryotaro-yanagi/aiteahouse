@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tea House — Utsushi · Study 25</title>
+<title>AI Tea House — Utsushi · Study 26</title>
 <style>
 /* Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
@@ -209,23 +209,7 @@ article .physical{border-radius:50%;height:var(--dia);width:var(--dia)}
 article .house{letter-spacing:-.015em;font-size:min(var(--text),calc(var(--dia)*.147));background:#161616;color:white;font-weight:680}
 article button:focus{outline:none}
 article button:focus-visible{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
-#item-7{overflow:hidden;isolation:isolate}
-@keyframes scan-pass{
- 0%{transform:translateX(0);opacity:0}
- 7%{opacity:1}
- 53%{opacity:1}
- 60%,100%{transform:translateX(100%);opacity:0}
-}
-@media(prefers-reduced-motion:no-preference){
- main:not(.reading) #item-7::before{
-  content:"";position:absolute;inset:0 100% 0 -100%;pointer-events:none;z-index:-1;
-  background:linear-gradient(90deg,transparent 58%,rgba(0,0,0,.105) calc(100% - 1px),#444 calc(100% - 1px));
-  opacity:0;animation:scan-pass 4.6s linear .5s infinite
- }
-}
-@media(prefers-reduced-motion:reduce){
- #item-7{font-weight:620}
-}
+#item-7{color:#0171c5;border-color:currentColor}
 .verb{font-size:var(--act);padding:2px 6px;background:white;color:#343434;font-weight:430;line-height:1.25}
 .verb.whole{font-weight:680;color:#111;font-size:var(--text);letter-spacing:.015em}
 main :is(article button,article svg,.verb,.rule,h2,.credits){transition:opacity 310ms ease 150ms}
