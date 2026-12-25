@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tea House — うつし · Study 07</title>
+<title>AI Tea House — うつし · Study 08</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f8f7f2;color:#191917;font:14px Arial,"Hiragino Sans","Noto Sans JP",sans-serif}
@@ -16,18 +16,16 @@ text{text-anchor:middle;stroke:none;font-weight:600}
 .verb{font-size:14px;paint-order:stroke;stroke:#f8f7f2;stroke-width:11;stroke-linejoin:round;font-weight:500}
 .en{font: bold 11px Arial;letter-spacing:1px}
 .wire{fill:none;stroke:currentColor;stroke-width:1.25;marker-end:url(#arrow)}
-section{position:absolute;top:31%;width:7%;height:49%;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-section:nth-of-type(1){left:71.5%}
-section:nth-of-type(2){left:80.5%}
-section:nth-of-type(3){left:89.5%}
-.node{position:absolute;bottom:110%;text-align:center;white-space:nowrap;font-size:1.16em;font-weight:bold}
+section{position:absolute;left:73%;width:24%;display:grid;grid-template-columns:repeat(3,1fr);gap:.45em .6em}
+section:nth-of-type(1){top:22%}
+section:nth-of-type(2){top:43%}
+section:nth-of-type(3){top:73%}
+.node{grid-column:1/-1;font-size:1.04em;font-weight:600}
 small{display:block;font-size:.82em;font-weight:500;margin-top:.3em}
-a{color:inherit;background:#f8f7f2;border:1px solid;display:flex;gap:5px;align-items:center;justify-content:center;width:94%;height:13%;font:600 1em monospace;text-decoration:none;position:relative}
+a{color:inherit;background:#f8f7f2;border:0;border-bottom:1px solid #aaa;display:flex;gap:5px;align-items:center;justify-content:center;width:94%;height:3em;font:600 1em monospace;text-decoration:none;position:relative}
 a:after{content:'↗';font:normal .94em Arial}
 a:before{content:'';position:absolute;inset:-4px}
 a:hover,a:focus-visible,a:active{background:#191917;color:white}
-section:nth-of-type(1){justify-content:flex-end}
-section:nth-of-type(3){justify-content:flex-end;gap:4.4%}
 @media(max-height:480px){a{font-size:1.23em;width:100%}.name{font-size:18px}.verb{font-size:16px}.en{font-size:14px;letter-spacing:0}}
 </style>
 <main tabindex="0" aria-label="うつしと制作の記録">
@@ -35,120 +33,109 @@ section:nth-of-type(3){justify-content:flex-end;gap:4.4%}
 <svg viewBox="0 0 1280 660" role="img" aria-label="既存の茶室から立面図、AI生成像、設計図面、起こし絵図を経て新たな茶室へ。制作の様子を3Dスキャンに写す。">
 <defs>
  <marker id="arrow" orient="auto" markerWidth="9" markerHeight="8" refX="8" refY="4"><path d="M0 1L8 4 0 7Z"/></marker>
- <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke="currentColor" stroke-width="1" d="M0 4L4 0"/></pattern>
- <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1"/></pattern>
- <pattern id="wood" width="5" height="5" patternUnits="userSpaceOnUse"><path stroke="currentColor" d="M2 0V5"/></pattern>
- <g id="front" stroke="currentColor" stroke-width="1.3" fill="#f8f7f2">
-  <path d="M-50 -20H50V29H-50Z"/>
-  <path fill="currentColor" d="M-61 -16L-46 -34H46L61 -16Z"/>
-  <path d="M-57 30H57M-45 -15V30M45 -15V30M-12 -15V30M-6 30V-7H37V30M15 -7V30M-6 2H37M-6 11H37M-6 20H37"/>
-  <path fill="url(#wood)" d="M-39 -5H-20V13H-39Z"/>
- </g>
- <g id="new" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4">
-  <path fill="#f8f7f2" d="M-58 -23L12 -6V48L-58 29Z"/>
-  <path fill="url(#wood)" d="M12 -6L58 -30V24L12 48Z"/>
-  <path fill="currentColor" d="M-46 32V-5L-24 0V38ZM-13 3L3 7V20L-13 16Z"/>
-  <path fill="url(#dots)" d="M-58 -23L-12 -46L58 -30L12 -6Z"/>
-  <path fill="none" d="M-58 -15L12 2L58 -22M-19 -14V40M-35 -17L11 -41M-11 -11L35 -35"/>
- </g>
 </defs>
 <g id="grid" stroke="#191917" fill="none"></g>
-<g class="en">
- <text x="175" y="30">01　参照</text><text x="355" y="30">02　生成</text>
- <text x="535" y="30">03　解釈</text><text x="785" y="30">04　制作</text>
- <text x="1075" y="30">05　記録</text>
-</g>
 <g transform="translate(48 0)">
  <text y="145">実体</text><text class="en" y="165">PHYSICAL</text>
  <text y="345">図面</text><text class="en" y="365">DRAWING</text>
  <text y="545">デジタル</text><text class="en" y="565">DIGITAL</text>
 </g>
-<path class="wire" stroke-dasharray="5 4" d="M228 107L264 72H699L736 107"/>
+<path class="wire" stroke-dasharray="5 4" d="M222 112L264 72H699L729 110"/>
 <text class="verb" id="utsushi" x="480" y="77" style="font-size:18px;font-weight:bold;letter-spacing:4px">うつし</text>
 <g class="wire">
- <path d="M175 219V301"/><path d="M208 398L302 503"/>
- <path d="M409 505L498 402"/><path d="M535 300V221"/>
- <path d="M603 148H716"/><path d="M785 219V490"/>
- <path d="M859 545H960"/>
+ <path d="M175 219V294"/><path d="M210 404L302 503"/>
+ <path d="M409 505L497 406"/><path d="M535 300V221"/>
+ <path d="M603 148H716"/><path d="M785 219V520"/>
+ <path style="marker-end:none" d="M848 543H895V153H920M895 292H920M895 490H920"/>
 </g>
 <g class="verb">
  <text class="verb" x="175" y="264">写す</text>
- <text class="verb" x="254" y="450">AIで写す</text>
- <text class="verb" x="456" y="450" style="font-weight:800">読み替える</text>
- <text class="verb" x="535" y="264">紙に写す</text>
- <text class="verb" x="659" y="138">実寸に写す</text>
- <text class="verb" x="659" y="170" style="font-size:12px">既製建材</text>
+ <text class="verb" x="254" y="460">生成する</text>
+ <text class="verb" x="456" y="460" style="font-weight:800">読み替える</text>
+ <text class="verb" x="535" y="264">起こす</text>
+ <text class="verb" x="659" y="153">実寸に写す</text>
  <text class="verb" x="785" y="350">写す</text>
 </g>
-<g transform="translate(175 145)" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4">
- <path fill="#f8f7f2" d="M-54 -21L10 -5V44L-54 28Z"/>
- <path fill="url(#wood)" d="M10 -5L54 -27V22L10 44Z"/>
- <path d="M-68 -13L-44 -38L-7 -55L46 -42L68 -30L11 -2Z"/>
- <path fill="url(#hatch)" d="M-68 -13L-44 -38L11 -25L11 -2Z"/>
- <path fill="none" stroke="#f8f7f2" d="M-44 -37L11 -24L45 -41M11 -24V-3"/>
- <path d="M-23 35V2L1 8V42Z"/>
- <path fill="url(#wood)" d="M-47 -2L-31 2V17L-47 13Z"/>
+<g stroke="currentColor" stroke-width="1.35" fill="#f8f7f2" stroke-linejoin="round">
+<!-- Konnichian, main slope and lower volume -->
+<g transform="translate(175 145) scale(-1 1)">
+ <path d="M-53 -21L10 -4V36L-53 19ZM10 -4L48 -23V17L10 36Z"/>
+ <path d="M-66 -39L-23 -51L57 -19L12 1Z" fill="currentColor"/>
+ <path d="M-66 -39L12 1L-53 -16Z" fill="#777"/>
+ <path d="M-53 -16L-32 -10V24L-53 19Z" fill="none"/>
+ <path d="M-53 -16V28M-32 -10V32M10 -1V44M-53 19L10 36M-30 2L-5 8V25L-30 19Z"/>
+ <path d="M-27 3L-27 20M-21 4V21M-15 6V23M-10 7V24M-30 8L-5 14M-30 14L-5 20" stroke-width=".8"/>
+ <path d="M11 3L35 10V42L11 36ZM35 10L57 -1V31L35 42Z"/>
+ <path d="M6 2L31 -10L63 0L36 13Z" fill="#bbb"/>
+ <path d="M35 19L57 8M35 32L57 21M41 16V29M47 13V26M52 11V23"/>
 </g>
-<use href="#front" x="175" y="345"/>
+<!-- West, same frame before and after generation -->
+<g transform="translate(175 339) scale(.92)">
+ <path d="M-59 -9L40 -39V28H-29V-18M-29 28V41M-34 41H-24M-8 -24V5H40M-8 -18H40M15 -18V5"/>
+ <path d="M-2 -18V5M4 -18V5M10 -18V5M-8 -12H15M-8 -6H15M-8 0H15" stroke-width=".85"/>
+</g>
 <g transform="translate(355 545)">
- <use href="#front" transform="skewX(-8)"/>
- <path fill="url(#dots)" d="M-65 -30L4 -48L65 -22V30H-65Z"/>
- <path d="M-65 -17L-17 -40L19 -32L65 -12L6 -19Z"/>
- <path fill="#f8f7f2" d="M-35 -23L30 -30L54 -25Z"/>
- <path d="M-23 29L-19 -8H1L8 29Z"/>
+ <path d="M-59 -9L40 -39V28H-29V-18Z" fill="#ccc"/>
+ <path d="M-29 -18L40 -39V-18Z" fill="currentColor"/>
+ <path d="M-29 -16H40V5H-29Z"/>
+ <path d="M-8 -16V5M24 -16V5M-29 5H40M-29 28V41M-34 41H-24"/>
+ <path d="M-25 -16V5M-20 -16V5M-14 -16V5M-3 -16V5M3 -16V5M9 -16V5M15 -16V5M20 -16V5M-29 -11H24M-29 -6H24M-29 -1H24" stroke-width=".8"/>
+ <path d="M-17 6H-8V28H-17ZM24 6H32V28H24Z" fill="#777" stroke="none"/>
+ <path d="M-8 13H0V28H-8ZM13 6H24V28H13Z" fill="currentColor"/>
 </g>
-<g transform="translate(535 345)" fill="none" stroke="currentColor">
- <path stroke-width="2.5" d="M-50 -33H50V-3M50 13V33H-50V-33M-18 -33V-14M-18 3V33M-50 6H-18"/>
- <path d="M-18 0H50M16 0V33M-18 -17H16V0M16 -33V-17M-63 -33H-54M-63 33H-54M-59 -36V36M-50 -38V-46M50 -38V-46M-54 -42H54"/>
- <path stroke-dasharray="3 2" d="M-44 -27H-24V0H-44ZM50 -3A16 16 0 0 0 34 13H50"/>
+<g transform="translate(535 341) scale(.9)">
+ <path d="M-30 -42H16V-16H30V42H-30Z" stroke-width="2.4"/>
+ <path d="M-30 -16H16M-30 13H30M0 0H15V13H0Z"/>
 </g>
-<g transform="translate(535 139)" stroke="currentColor" fill="#f8f7f2" stroke-linejoin="round" stroke-width="1.3">
- <path d="M-57 7V-34L-7 -51L46 -31V12L-6 36Z"/>
- <path fill="url(#hatch)" d="M-57 7V-34L-7 -51V-9Z"/>
- <path d="M-7 -51V-9L46 12L64 25L11 49L-6 36L-57 7L-7 -9"/>
- <path fill="currentColor" d="M0 -6V-33L20 -25V2Z"/>
- <path fill="none" stroke-dasharray="3 2" d="M-6 36L46 12M-27 21L24 3M-31 -1L19 23"/>
+<!-- Folded paper model with the smaller roof in place -->
+<g transform="translate(535 142)">
+ <path d="M-63 10L-10 -28L64 -4L11 47Z" stroke="#aaa"/>
+ <path d="M-47 22V-12L-14 -46V-5ZM-14 -46L32 -31V11L-14 -5Z"/>
+ <path d="M-47 22L-14 -5L32 11L3 38Z" fill="#e6e5df"/>
+ <path d="M-41 -10L-21 -30V-17L-41 2ZM-3 -22L16 -16V-3L-3 -9Z"/>
+ <path d="M-35 -16V-4M-28 -23V-10M-41 -4L-21 -24M3 -20V-7M10 -18V-5M-3 -16L16 -10" stroke-width=".75"/>
+ <path d="M-47 -12L3 4V38L-47 22V17L-23 25V-4Z"/>
+ <path d="M-19 3L0 9V23L-19 17ZM3 4L32 -31V11L3 38Z"/>
+ <path d="M-13 5V19M-6 7V21M-19 10L0 16" stroke-width=".85"/>
+ <path d="M10 1L35 14V33L10 29ZM35 14L55 -6V14L35 33Z"/>
+ <path d="M7 1L30 -26L60 -7L35 18Z"/>
 </g>
-<use href="#new" x="785" y="145"/>
-<g transform="translate(785 545)" id="cloud"></g>
+<g transform="translate(785 142) scale(-1 1)">
+ <path d="M-53 -39L13 -16V36L-53 24Z"/>
+ <path d="M-53 -39L13 -16L-53 -21Z" fill="#555"/>
+ <path d="M-53 4L13 10V36L-53 24Z" fill="#ddd"/>
+ <path d="M-45 5L-33 6V28L-45 26ZM-25 7L-15 8V31L-25 29Z" fill="#999" stroke="none"/>
+ <path d="M-11 12L-5 13V33L-11 32Z" fill="currentColor"/>
+ <path d="M-40 -17L9 -12V9L-40 4Z"/>
+ <path d="M-34 -16V5M-28 -16V5M-22 -15V6M-16 -15V6M-10 -14V7M-4 -13V8M2 -13V8M-40 -12L9 -7M-40 -7L9 -2M-40 -2L9 3" stroke-width=".85"/>
+ <path d="M-16 -15V6M13 36L57 13M57 -15V22M13 -16V46M-53 24V34M-56 26L13 39L60 15M-24 31V39M37 24V33"/>
+ <path d="M22 -10L39 -16V5L22 13ZM45 -15L57 -21V13L45 19Z" fill="#ccc"/>
+ <path d="M-61 -42L-20 -50L63 -23L34 -7ZM34 -7L-61 -42" fill="#fff"/>
+ <path d="M-56 -38L32 -6M13 -15L35 -6V24"/>
+</g>
+</g>
 <g class="name">
- <text x="175" y="211">既存の茶室</text><text x="535" y="211">起こし絵図</text><text x="785" y="211">新たな茶室</text>
- <text x="175" y="396">立面図</text><text x="535" y="396">設計図面</text>
- <text x="355" y="611">生成像</text><text x="785" y="611">3Dスキャン</text>
-</g>
-<g fill="none" stroke="currentColor"><path d="M960 178V545H1190.4V178M1075.2 178V545"/></g>
+ <text x="175" y="211">今日庵</text><text x="535" y="211">起こし絵図</text><text x="785" y="211">新たな茶室</text>
+ <text x="175" y="396">西立面図</text><text x="535" y="396">設計図面</text>
+ <text x="355" y="611">AI生成像</text></g>
+<text x="785" y="548" class="name">3Dスキャン</text>
 </svg>
-<section aria-label="Day 0"><span class="node">Day 0<small>制作開始</small></span>
+<section aria-label="Day 0"><span class="node">制作開始</span>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990327276536856576?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 0 12:58 の3Dスキャン">12:58</a></section>
-<section aria-label="Day 1"><span class="node">Day 1<small>組立</small></span>
+<section aria-label="Day 1"><span class="node">1日目</span>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990327959491182592?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 08:57 の3Dスキャン">08:57</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990328496508895232?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 09:32 の3Dスキャン">09:32</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990328855960748032?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 10:44 の3Dスキャン">10:44</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990321590381838336?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 12:27 の3Dスキャン">12:27</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990329232948985856?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 14:10 の3Dスキャン">14:10</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990112772280549376?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 1 15:17 の3Dスキャン">15:17</a></section>
-<section aria-label="Day 2"><span class="node">Day 2<small>完成</small></span>
+<section aria-label="Day 2"><span class="node">2日目</span>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1995058127766028288?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 2 13:00 の3Dスキャン">13:00</a>
 <a href="https://www.kiriengine.app/share/3dgsEmbed/1990113442811346944?userId=1365302&amp;type=0&amp;bg_theme=bright&amp;auto_spin=1" target="_blank" rel="noopener" draggable="false" aria-label="Day 2 13:31 の3Dスキャン">13:31</a></section>
 </article></main>
 <script>
 const main=document.querySelector('main'), chart=document.querySelector('article')
-let fine='',bold=''
-for(let x=85;x<=895;x+=45)fine+='M'+x+' 45V645'
-for(let y=45;y<=645;y+=50)fine+='M85 '+y+'H895'
-for(let y=45;y<=645;y+=200)bold+='M12 '+y+'H1250'
-document.querySelector('#grid').innerHTML='<path opacity=".075" d="'+fine+'"/><path opacity=".32" d="'+bold+' M85 45V645M895 45V645"/>'
-let seed=5,d=''
-function rand(){seed=seed*16807%2147483647;return seed/2147483647}
-for(let i=0;i<1900;i++){
- const a=rand(),b=rand(),face=i%3
- if(face===0&&a>.15&&a<.46&&b>.3)continue
- const u=face===1?1:a,v=face===0?0:face===1?a:b,z=face===2?0:b
- const noise=rand()>.91?18:2
- const x=-58+70*u+46*v+noise*(rand()-.5),y=-23+17*u-24*v+54*z+noise*(rand()-.5)
- d+='M'+x.toFixed(1)+' '+y.toFixed(1)+'h.1'
-}
-document.querySelector('#cloud').innerHTML='<path d="'+d+'" stroke="currentColor" stroke-linecap="round" stroke-width="1.55"/>'
+document.querySelector('#grid').innerHTML='<path opacity=".22" d="M20 245H848M20 445H848"/>'
 function layout(){
  const w=main.clientWidth,h=main.clientHeight
  const ratio=main.scrollLeft/Math.max(1,main.scrollWidth-w)
