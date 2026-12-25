@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tea House — うつし · Study 11</title>
+<title>AI Tea House — うつし · Study 12</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:white;color:#151515;font:15px/1.5 Arial,"Hiragino Sans","Noto Sans JP",sans-serif}
@@ -31,6 +31,7 @@ a{display:inline-grid;align-items:center;min-height:44px;font-variant-numeric:ta
 a:nth-of-type(4){grid-column:2}
 a:hover{text-decoration-thickness:2px}
 @media(max-width:609px) and (min-height:470px){
+ article{height:min(92dvh,680px)}
  h2{font-size:clamp(9px,2.6vw,12px);transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
  h2 small{font-size:clamp(9px,2.6vw,11px);display:block}
  dialog{padding:12px}
@@ -98,10 +99,10 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 function draw(){
  const w=chart.clientWidth,h=chart.clientHeight
  const mobile=w<610, tight=h<470
- const size=Math.min(15,Math.max(11,w/28),Math.max(11,h*.024))
- const box=Math.min(110,w*.235),ht=Math.min(46,Math.max(36,h*.075))
- const dia=Math.min(94,Math.max(64,h*.151),w*.217)
- const left=mobile?w*.286:w*.25,right=mobile?w*.861:w*.893,mid=(left+right)/2
+ const size=Math.min(mobile?14:15,Math.max(11,w/(mobile?30:28)),Math.max(11,h*.024))
+ const box=Math.min(110,w*(mobile ? .216:.235)),ht=Math.min(46,Math.max(mobile?44:36,h*.075))
+ const dia=Math.min(94,Math.max(64,h*.151),w*(mobile ? .202:.217))
+ const left=mobile?w*.303:w*.25,right=mobile?w*.84:w*.893,mid=(left+right)/2
  const a=h*.217, b=h*.495, c=h*.757, d=h*.928
  const coords=[[left,a],[mid,a],[right,a],[left,b],[mid,b],[left,c],[right,c],[mid,d]]
  const css=chart.style
@@ -112,7 +113,7 @@ function draw(){
  const R=dia/2+4,H=ht/2+4,B=box/2+4,roof=h*.047
  const row=[a,b,c]
  chart.querySelectorAll('h2').forEach((el,i)=>{
-  place(el,mobile?w*.068:12,row[i])
+  place(el,mobile?w*.092:12,row[i])
  })
  const sep=[a+R+(b-H-a-R)*.76,b+H+(c-H-b-H)*.73]
  chart.querySelectorAll('.rule').forEach((el,i)=>{
@@ -133,21 +134,21 @@ function draw(){
  line([[left,a+R],[left,b-H]])
  line([[left,b+H],[left,c-H]])
  line([[mid,b-H],[mid,a+R]])
- const lift=right-mid-2*R>act*5+35?0:R*.74
+ const lift=right-mid-2*R>act*5+35?0:R*(mobile ? .82:.74)
  const reach=Math.sqrt(R*R-lift*lift)
  line([[mid+reach,a-lift],[right-reach,a-lift]])
  line([[right,a+R],[right,c-H]])
  const v=(a+R+b-H)/2
  verb(left,v,'写す');verb(mid,v,'写す')
  
- verb((mid+right)/2,lift?a-lift-act-5:a,'実寸に写す')
+ verb((mid+right)/2,lift?a-lift-act-(mobile?8:5):a,'実寸に写す')
  verb(right,b,'写す')
- const y=(b+c)/2,offset=box*.27
+ const y=(b+c)/2,offset=box*(mobile ? .295:.27)
  const start=left+B,end=mid-offset
  line([[start,c],[end,c],[end,b+H]])
  verb(left,y,'生成する')
  verb(mobile?end:(start+end)/2,mobile?y:c,'読み替える')
- const outside=left-B-Math.min(26,w*.017),lane=(mid+right)/2
+ const outside=left-B-Math.min(26,w*(mobile ? .014:.017)),lane=(mid+right)/2
  const port=Math.min(10,ht*.2)
  line([[left-B,b],[outside,b],[outside,d+port],[mid-B,d+port]],'web')
  line([[left,c+H],[left,d-port],[mid-B,d-port]],'web')
