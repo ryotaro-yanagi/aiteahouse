@@ -1,20 +1,23 @@
+let stack=[]
 let z=1,tx=0,ty=0,anim=0,overview=true
 const points=new Map(),clamp=v=>Math.max(Math.min(innerWidth/extent[2],(Math.max(60,innerHeight-110))/extent[3])*.65,Math.min(32,v))
 function paint(){
  board.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'
- let size=24*z
- while(size>0&&size<14)size*=2
- while(size>28)size/=2
+ $('fit').disabled=overview
+ canvas.style.setProperty('--dots',Math.min(.14,.045+.038*z))
+ let size=32*z
+ while(size>0&&size<21)size*=2
+ while(size>42)size/=2
  canvas.style.backgroundSize=size+'px '+size+'px'
  canvas.style.backgroundPosition=(tx-size/2)+'px '+(ty-size/2)+'px'
  board.style.setProperty('--detail',Math.min(1,Math.max(0,(z-.65)*2)))
- board.style.setProperty('--ink',Math.min(4,Math.max(1,3.2/z)))
- let cx=(innerWidth/2-tx)/z,cy=(innerHeight/2-ty)/z,txt=''
+ board.style.setProperty('--ink',Math.min(4.8,Math.max(1,2.4/z)))
+ let cx=(innerWidth/2-tx)/z,cy=(innerHeight/2+20-ty)/z,txt=''
  for(const g of groups){
  const col=Math.floor((cx-g.x+g.w/2)/32),row=Math.floor((cy-g.y+g.w/2)/32)
  if(col>=0&&row>=0&&col<g.n&&row<g.n&&g.w*z>Math.min(innerWidth,innerHeight-120)*.45){
    txt=g.label+' · '+(g.n===10?'AI selection':'Our selection')
-   if(z*32>Math.min(innerWidth,innerHeight)*.32)txt=g.label+' · '+(row*g.n+col+1)+' / '+g.n*g.n
+   if(z*32>Math.min(innerWidth,innerHeight-96)*.23)txt=g.label+' · '+(row*g.n+col+1)+' / '+g.n*g.n
  }
  }
  $('detail').textContent=txt
@@ -23,27 +26,44 @@ function go(a,b,s,smooth){
  cancelAnimationFrame(anim)
  if(!smooth||matchMedia('(prefers-reduced-motion: reduce)').matches){tx=a;ty=b;z=s;paint();return}
  let start=performance.now(),x=tx,y=ty,old=z
+ const duration=450+Math.min(100,Math.abs(Math.log2(s/old))*35)
  function tick(t){
- let u=1-(1-Math.min(1,(t-start)/330))**3
+ let r=Math.max(0,Math.min(1,(t-start)/duration)),u=r*r*(3-2*r)
  tx=x+(a-x)*u;ty=y+(b-y)*u;z=old+(s-old)*u;paint()
  if(u<1)anim=requestAnimationFrame(tick)
  }
  anim=requestAnimationFrame(tick)
 }
-function focusBox(x,y,w,h,smooth=true){
- overview=w===extent[2]
- let s=clamp(Math.min((innerWidth-24)/w,(Math.max(60,innerHeight-112))/h)*(overview?1:.92))
- go(innerWidth/2-x*s,innerHeight/2+20-y*s,s,smooth)
+function choose(key,fn){
+ const last=stack.at(-1)
+ if(last?.key===key){
+   stack.pop();overview=last.overview
+   go(last.tx,last.ty,last.z,true)
+ }else{
+   stack.push({key,tx,ty,z,overview})
+   if(stack.length>12)stack.shift()
+   fn()
+ }
 }
-function fit(smooth=true){focusBox(...extent,smooth)}
+function focusBox(x,y,w,h,fraction){
+ overview=false
+ const s=clamp(Math.min((innerWidth-22)/w,Math.max(64,innerHeight-96)/h)*fraction)
+ go(innerWidth/2-x*s,innerHeight/2+20-y*s,s,true)
+}
+function fit(smooth=true){
+ stack=[];overview=true
+ const [x,y,w,h]=extent
+ const s=Math.min((innerWidth-28)/w,Math.max(64,innerHeight-85)/h)
+ go(innerWidth/2-x*s,innerHeight/2+22-y*s,s,smooth)
+}
 function zoom(f,x=innerWidth/2,y=innerHeight/2,smooth=true){
- overview=false;let s=clamp(z*f)
+ stack=[];overview=false;let s=clamp(z*f)
  go(x-(x-tx)*s/z,y-(y-ty)*s/z,s,smooth)
 }
 $('fit').onclick=()=>fit()
 canvas.onwheel=e=>{
  e.preventDefault()
- if(!e.ctrlKey&&Math.abs(e.deltaX)>0){overview=false;go(tx-e.deltaX,ty-e.deltaY,z,false);return}
+ if(!e.ctrlKey&&Math.abs(e.deltaX)>0){stack=[];overview=false;go(tx-e.deltaX,ty-e.deltaY,z,false);return}
  zoom(Math.exp(-e.deltaY*(e.ctrlKey?.012:e.deltaMode?.06:.002)),e.clientX,e.clientY,false)
 }
 let origin,moved=false
@@ -60,7 +80,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(!points.has(e.pointerId))return
  if(!moved&&Math.hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)<4)return
- moved=true;overview=false
+ moved=true;stack=[];overview=false
  let [x,y,d]=gesture();points.set(e.pointerId,e)
  let [a,b,l]=gesture(),s=clamp(z*l/d)
  go(a-(x-tx)*s/z,b-(y-ty)*s/z,s,false)
@@ -74,7 +94,7 @@ window.onkeydown=e=>{
  if(['+','='].includes(e.key))zoom(1.6)
  if(e.key==='-')zoom(1/1.6)
  let delta={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key]
- if(delta){overview=false;go(tx+delta[0],ty+delta[1],z,false)}
+ if(delta){stack=[];overview=false;go(tx+delta[0],ty+delta[1],z,false)}
 }
 window.onresize=()=>{
  if(portrait!==(innerHeight>innerWidth)){draw();fit(false)}

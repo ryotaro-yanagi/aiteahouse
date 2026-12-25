@@ -1,20 +1,22 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AI Tea House — Utsushi · Study 29</title>
+<title>AI Tea House — Utsushi · Study 30</title>
 <link rel="stylesheet" href="type.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#161616;font:14px Inter,Arial,sans-serif;overflow:hidden}
-#canvas{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:radial-gradient(circle,#e6e6e6 .7px,transparent 1px) 0 0/20px 20px}
+#canvas{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:radial-gradient(circle,rgba(0,0,0,var(--dots,.07)) .8px,transparent 1px) 0 0/20px 20px}
 #canvas:active{cursor:grabbing}
 #board{position:absolute;transform-origin:0 0}
 #board>*{position:absolute}
 button,a{color:inherit;font:inherit;background:none;border:none;padding:0;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid #0171c5}
 a,#fit{position:fixed;display:grid;place-items:center;background:white;top:max(12px,env(safe-area-inset-top));height:44px}
-a{left:16px;font-weight:630;padding:0 6px}
+a{left:16px;display:block;padding:6px;font:12px/1.45 recursive,monospace}
+a span{font-size:11px;color:#555}#fit{transition:opacity .25s}#fit[disabled]{opacity:0;pointer-events:none}
+@media(hover:none){button:hover,a:hover{color:inherit}}
 #fit{right:12px;width:44px}
-button:hover,a:hover{color:#0171c5}
+@media(hover:hover){button:hover,a:hover{color:#0171c5}}
 #board button{cursor:zoom-in}
 .photo,.group{background:white center/contain no-repeat;mix-blend-mode:multiply}
 .group{display:grid}
@@ -26,15 +28,15 @@ button:hover,a:hover{color:#0171c5}
 .caption,.fine,.dir,.tag{font:20px/1.3 recursive,monospace;pointer-events:none}
 .dir{text-align:center;font:580 19px Inter,sans-serif}
 .fine{font-size:13px;transition:opacity .2s;opacity:var(--detail);color:#333}
-.tag{font-size:16px;text-align:center;background:white}
-.caption{font-size:18px}
+.tag{font-size:19px;text-align:center;background:white}
+.caption{font-size:21px}
 .wire{overflow:visible;pointer-events:none}
 #detail{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:16px;font:12px recursive,monospace;background:white;padding:6px;pointer-events:none}
 #detail:empty{display:none}
 </style>
 <main id="canvas" aria-label="Zoomable tea house process"><div id="board"></div></main>
-<a href="../">← AI Tea House</a>
-<button id="fit" aria-label="Fit diagram" title="Fit diagram"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7V2H7 M11 2H16V7 M16 11V16H11 M7 16H2V11"/></svg></button>
+<a href="../">← <b>AI Tea House</b> (2025)<br><span style="padding-left:1.6em">Process diagram</span></a>
+<button id="fit" disabled aria-label="Fit diagram" title="Fit diagram"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7V2H7 M11 2H16V7 M16 11V16H11 M7 16H2V11"/></svg></button>
 <div id="detail"></div>
 <script>
 const $=id=>document.getElementById(id),board=$('board'),canvas=$('canvas')
@@ -44,11 +46,11 @@ function add(x,y,w,h,cls,html='',fn){
  const el=document.createElement(fn?'button':'div')
  el.className=cls;Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
  el.innerHTML=html;board.append(el)
- if(fn)el.onclick=fn
+ if(fn)el.onclick=()=>choose(el,fn)
  return el
 }
 function photo(id,x,y,w,h,name){
- let el=add(x-w/2,y-h/2,w,h,'photo','',()=>focusBox(x,y,w,h))
+ let el=add(x-w/2,y-h/2,w,h,'photo','',()=>focusBox(x,y,w,h,Math.max(w,h)>145?.52:.31))
  el.style.backgroundImage='url('+id+'.webp)';el.setAttribute('aria-label',name);return el
 }
 function face(row,j,x,y,s){
@@ -56,7 +58,7 @@ function face(row,j,x,y,s){
  el.style.backgroundSize='400% 400%';el.style.backgroundPosition=j*100/3+'% '+row*100/3+'%'
 }
 function line(d,dash=false){
- $('lines').insertAdjacentHTML('beforeend','<path d="'+d+'" stroke="#333" stroke-width="1.5" fill="none" '+(dash?'stroke-dasharray="6 6"':'')+' marker-end="url(#tip)"/>')
+ $('lines').insertAdjacentHTML('beforeend','<path d="'+d+'" stroke="#333" stroke-width="2" fill="none" '+(dash?'stroke-dasharray="6 6"':'')+' marker-end="url(#tip)"/>')
 }
 function grid(n,j,x,y){
  const w=n*32,stage=n===10?'I':'II',label='Generation '+stage+' · '+names[j]
@@ -68,64 +70,67 @@ function grid(n,j,x,y){
  const btn=document.createElement('button');btn.tabIndex=k===0?0:-1
  btn.setAttribute('aria-label',label+' '+(k+1))
  btn.onclick=()=>{
- const side=Math.min(innerWidth,innerHeight-120)
- if(w*z<side*.58||32*z>side*.48)focusBox(x,y,w+18,w+70)
- else focusBox(x-w/2+k%n*32+16,y-w/2+Math.floor(k/n)*32+16,38,38)
+ const side=Math.min(innerWidth-22,innerHeight-96)
+ if(stack.at(-1)?.key===btn)choose(btn,()=>{})
+ else if(w*z<side*.53)choose(el,()=>focusBox(x,y,w,w,.74))
+ else choose(btn,()=>focusBox(x-w/2+k%n*32+16,y-w/2+Math.floor(k/n)*32+16,32,32,.29))
  }
  el.append(btn)
  }
 }
 function cluster(x,y,i){
- const n=i?5:10,r=i?390:478,size=n*32,stage=i?'II':'I'
- photo(i?'paper':'1198',x,y-12,190,130,'Okoshi-ezu '+stage)
- add(x-106,y+60,212,24,'tag','Paper model '+stage)
+ const n=i?5:10,r=i?420:500,size=n*32,stage=i?'II':'I'
+ photo(i?'paper':'1198',x,y-16,248,170,'Okoshi-ezu '+stage)
+ add(x-125,y+77,250,28,'tag','Paper model '+stage)
  ;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b],j)=>{
  const X=x+a*r,Y=y+b*r
  grid(n,j,X,Y)
  add(X-70,Y+(b===1?size/2+8:-size/2-32),140,26,'dir',names[j])
- face(i?3:2,j,x+202*a,y+202*b,92)
- for(const [u,v] of [[r-size/2-4,253],[155,a?104:(b>0?92:84)]])
+ face(i?3:2,j,x+229*a,y+229*b,116)
+ for(const [u,v] of [[r-size/2-3,291],[168,a?130:(b>0?109:106)]])
  line('M'+(x+a*u)+' '+(y+b*u)+' L'+(x+a*v)+' '+(y+b*v))
  })
- const l=x-(i?490:635),t=y+(i?195:258)
- add(l,t,324,55,'title','Generation '+stage,()=>focusBox(x,y,2*r+size+66,2*r+size+100))
- add(l,t+61,295,80,'caption',i?'Gemini<br>25 shown per side<br>Selected by us':'Stable Diffusion<br>100 per side<br>Selected by AI')
- add(l,t+154,i?298:350,110,'fine',i?'We checked which panels we could build safely using materials from the hardware store.':'We described the openings, shoji and eaves of each elevation, keeping its outline fixed with a mask.')
+ const l=x-(i?500:660),t=y+(i?178:249)
+ add(l,t,322,49,'title',i?'We select':'AI selects',()=>focusBox(x-175,y+160,730,570,.90))
+ add(l,t+54,315,76,'caption',i?'25 shown per side<br>One chosen per side':'100 per side<br>One chosen per side')
+ add(l,t+126,293,105,'fine',i?'We considered materials, safety and how each wall could be built.':'AI compared the images against the conditions in each prompt.')
+ add(x-74,y+122,66,28,'tag','Fold')
 }
+function heading(x,y,i){
+ add(x,y,370,50,'title',i?'Generation II':'Generation I',()=>focusBox(x+205,y+(i?147:240),448,i?330:530,.9))
+ add(x,y+53,410,34,'caption',i?'Gemini · all four sides':'Stable Diffusion · all four sides')
+ add(x,y+98,410,1,'','').style.background='#888'
+}
+let X,Y
 function draw(){
  portrait=innerHeight>innerWidth;groups=[];board.replaceChildren()
  board.insertAdjacentHTML('afterbegin','<svg class="wire" width="1" height="1" aria-hidden="true"><defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 1L7 4L0 7" fill="none" stroke="#333"/></marker></defs><g id="lines"></g></svg>')
- const X=portrait?0:1220,Y=portrait?1240:0
- extent=portrait?[0,695,1400,2820]:[640,45,2680,1510]
+ X=portrait?0:1240;Y=portrait?1260:0
+ extent=portrait?[0,690,1350,2790]:[648,51,2650,1510]
  cluster(0,0,0);cluster(X,Y,1)
- add(-637,-630,334,55,'title','Konnichian',()=>focusBox(-440,-444,445,438))
- for(let j=0;j<4;j++){face(0,j,-593+j*94,-515,90);face(1,j,-593+j*94,-443,35)}
- add(-635,-396,368,40,'caption','Four elevations and masks')
- photo('training',-550,-278,174,116,'Training set')
- add(-440,-320,216,84,'caption','Training data<br>24 elevations<br>6 tea houses')
- line('M-246 -487H-170');line('M-551 -209V-167',true)
- const m=portrait?428:603,v=portrait?616:-412
- photo('1059',m,v,176,178,'Local materials')
- add(m-90,v+98,234,36,'caption','Local materials')
- add(m-90,v+134,206,94,'fine','Steel pipes, plywood and corrugated sheets informed the next prompt.')
- if(portrait){
- line('M105 76L428 399V516')
- line('M330 616H245V850H90')
- }else{
- line('M104 -75L441 -412H504')
- line('M704 -412H'+(X-91))
- }
- const x=X+346,y=Y+335
- line('M'+(X+104)+' '+(Y+78)+' L'+(x-30)+' '+(y-69))
- photo('plan',x-68,y,98,128,'Plan');photo('frame',x+60,y,106,128,'Frame and panels')
- add(x-135,y+74,277,32,'tag','Plan and construction')
- const ex=portrait?292:1540,ey=portrait?1876:596
- line('M'+x+' '+(y+113)+'V'+(ey-126))
- photo('1579',ex,ey,370,232,'New tea house')
- add(ex-185,ey+124,360,51,'title','New tea house',()=>focusBox(ex,ey,425,360))
- const px=portrait?ex+268:ex+282
- photo('1314',px,ey,150,215,'Tea ceremony')
- add(px-76,ey+122,154,61,'fine','Matsugasaki Festival, Kyoto, 2025')
+ heading(-660,-683,0)
+ add(-660,-564,410,30,'caption','Konnichian · elevations & masks')
+ for(let j=0;j<4;j++){face(0,j,-611+j*103,-473,102);face(1,j,-611+j*103,-393,39)}
+ photo('training',-565,-275,190,126,'Training set').style.filter='invert(1) brightness(2.2) invert(1)'
+ add(-452,-323,229,90,'caption','Training data<br>24 elevations<br>6 tea houses')
+ add(-660,-205,415,42,'fine','The masks held the outline of each elevation. Prompts described openings, shoji and eaves.')
+ const m=portrait?218:666,v=portrait?665:-547
+ heading(m,v,1)
+ photo('1059',m+63,v+181,124,139,'Local materials')
+ add(m+151,v+123,263,96,'caption','Selected elevations<br>+ local materials')
+ add(m+151,v+194,239,70,'fine','Steel pipes, plywood and corrugated sheets informed the next prompt.')
+ if(portrait)line('M132 98L422 388V650')
+ else line('M131 -98L540 -507H658')
+ const x=X+353,y=Y+287
+ line('M'+(X+131)+' '+(Y+95)+' L'+(x-102)+' '+(y-84))
+ photo('plan',x-78,y,116,152,'Plan');photo('frame',x+65,y,128,152,'Frame and panels')
+ add(x-157,y+82,314,34,'tag','Plan and construction')
+ const ex=X+313,ey=Y+586
+ line('M'+x+' '+(y+115)+'V'+(ey-139))
+ photo('1579',ex,ey,415,261,'New tea house')
+ add(ex-207,ey+134,385,50,'title','New tea house',()=>focusBox(ex,ey,520,390,.83))
+ photo('1314',ex+293,ey,154,255,'Tea ceremony')
+ add(ex+218,ey+137,165,66,'fine','Matsugasaki Festival, Kyoto, 2025')
 }
 draw()
 </script>
