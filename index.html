@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tea House — Utsushi · Study 26</title>
+<title>AI Tea House — Utsushi · Study 27</title>
 <style>
 /* Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
@@ -209,7 +209,9 @@ article .physical{border-radius:50%;height:var(--dia);width:var(--dia)}
 article .house{letter-spacing:-.015em;font-size:min(var(--text),calc(var(--dia)*.147));background:#161616;color:white;font-weight:680}
 article button:focus{outline:none}
 article button:focus-visible{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
-#item-7{color:#0171c5;border-color:currentColor}
+:root{--scan-ink:#0171c5}
+#item-7{color:white;background:var(--scan-ink);border-color:var(--scan-ink);font-weight:680}
+main.scanning~#leader{background:var(--scan-ink)}
 .verb{font-size:var(--act);padding:2px 6px;background:white;color:#343434;font-weight:430;line-height:1.25}
 .verb.whole{font-weight:680;color:#111;font-size:var(--text);letter-spacing:.015em}
 main :is(article button,article svg,.verb,.rule,h2,.credits){transition:opacity 310ms ease 150ms}
@@ -260,14 +262,14 @@ main.scanning #item-7{translate:0 var(--scan-drop)}
 #times section{position:relative;height:33.3333%}
 #times section::before{content:"";position:absolute;top:26%;width:100%;height:1px;background:#aaa}
 #times .node{position:absolute;left:calc(-1 * var(--gutter));top:26%;transform:translateY(-50%);font-size:clamp(11px,2.8vw,13px)}
-#times a{background:transparent;position:absolute;top:calc(26% + 10px);height:44px;width:var(--hit);display:grid;place-items:center;
+#times a{color:var(--scan-ink);background:transparent;position:absolute;top:calc(26% + 10px);height:44px;width:var(--hit);display:grid;place-items:center;
  font-size:clamp(11px,3.13vw,14px);font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 #times time{background:white;pointer-events:none}
 #times a::after{content:"";position:absolute;top:-19px;left:calc(50% + var(--delta) - 8px);width:16px;height:19px;
- background:radial-gradient(circle,#151515 0 3px,white 3.5px 4.5px,transparent 5px)}
-#times a::before{content:"";position:absolute;left:50%;top:4px;height:var(--length);width:1px;background:#888;transform-origin:top;transform:rotate(var(--angle));pointer-events:none}
+ background:radial-gradient(circle,currentColor 0 3px,white 3.5px 4.5px,transparent 5px)}
+#times a::before{content:"";position:absolute;left:50%;top:4px;height:var(--length);width:1px;background:currentColor;opacity:.65;transform-origin:top;transform:rotate(var(--angle));pointer-events:none}
 #times a:is(:hover,:focus-visible,:active) time{text-decoration:underline;text-underline-offset:3px}
-#times a:is(:hover,:focus-visible,:active)::after{background:radial-gradient(circle,#151515 0 4px,white 4.5px 5px,transparent 5.5px)}
+#times a:is(:hover,:focus-visible,:active)::after{background:radial-gradient(circle,currentColor 0 4px,white 4.5px 5px,transparent 5.5px)}
 @media(max-width:609px) and (min-height:470px){
  article{height:min(92dvh,680px)}
  h2{font-size:clamp(9px,2.6vw,12px);transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
@@ -352,7 +354,7 @@ article h2{transform:translateY(-50%);line-height:1}
 const chart=document.querySelector('article'), nodes=[...chart.querySelectorAll('button')]
 const note=document.querySelector('aside'),info=document.querySelector('#info')
 const pdf='<a target="_blank" rel="noopener" href="https://ryotaro-yanagi.github.io/aiteahouse-diagram-pdf/">View the process diagram <svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14"><path d="M2 12L12 2M3 2H12V11"/></svg></a>'
-const scan='<button onclick="show(7)">Explore the 3D scans <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M1 7H13M8 2L13 7L8 12"/></svg></button>'
+const scan='<button style="color:var(--scan-ink)" onclick="show(7)">Explore the 3D scans <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M1 7H13M8 2L13 7L8 12"/></svg></button>'
 function faces(key,title){
  return '<figure><img src="data:image/jpeg;base64,'+images[key]+'" alt="'+title+' — four elevations"><figcaption><span>East</span><span>West</span><span>South</span><span>North</span></figcaption></figure>'
 }
