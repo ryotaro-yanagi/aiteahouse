@@ -1,13 +1,23 @@
 let z=1,tx=0,ty=0,anim=0,overview=true
-const points=new Map(),clamp=v=>Math.max(Math.min(innerWidth/2500,(innerHeight-150)/1450)*.65,Math.min(32,v))
+const points=new Map(),clamp=v=>Math.max(Math.min(innerWidth/extent[2],(Math.max(60,innerHeight-110))/extent[3])*.65,Math.min(32,v))
 function paint(){
  board.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'
  let size=24*z
- while(size<14)size*=2
+ while(size>0&&size<14)size*=2
  while(size>28)size/=2
  canvas.style.backgroundSize=size+'px '+size+'px'
  canvas.style.backgroundPosition=(tx-size/2)+'px '+(ty-size/2)+'px'
- $('pct').textContent=Math.round(z*100)+'%'
+ board.style.setProperty('--detail',Math.min(1,Math.max(0,(z-.65)*2)))
+ board.style.setProperty('--ink',Math.min(4,Math.max(1,3.2/z)))
+ let cx=(innerWidth/2-tx)/z,cy=(innerHeight/2-ty)/z,txt=''
+ for(const g of groups){
+ const col=Math.floor((cx-g.x+g.w/2)/32),row=Math.floor((cy-g.y+g.w/2)/32)
+ if(col>=0&&row>=0&&col<g.n&&row<g.n&&g.w*z>Math.min(innerWidth,innerHeight-120)*.45){
+   txt=g.label+' · '+(g.n===10?'AI selection':'Our selection')
+   if(z*32>Math.min(innerWidth,innerHeight)*.32)txt=g.label+' · '+(row*g.n+col+1)+' / '+g.n*g.n
+ }
+ }
+ $('detail').textContent=txt
 }
 function go(a,b,s,smooth){
  cancelAnimationFrame(anim)
@@ -21,17 +31,16 @@ function go(a,b,s,smooth){
  anim=requestAnimationFrame(tick)
 }
 function focusBox(x,y,w,h,smooth=true){
- overview=w===2400&&y===0
- let s=clamp(Math.min((innerWidth-40)/w,(innerHeight-155)/h)*(overview?1:.92))
- go(innerWidth/2-(x+w/2)*s,innerHeight/2-9-(y+h/2)*s,s,smooth)
+ overview=w===extent[2]
+ let s=clamp(Math.min((innerWidth-24)/w,(Math.max(60,innerHeight-112))/h)*(overview?1:.92))
+ go(innerWidth/2-x*s,innerHeight/2+20-y*s,s,smooth)
 }
-function fit(smooth=true){focusBox(0,0,2400,1400,smooth)}
+function fit(smooth=true){focusBox(...extent,smooth)}
 function zoom(f,x=innerWidth/2,y=innerHeight/2,smooth=true){
  overview=false;let s=clamp(z*f)
  go(x-(x-tx)*s/z,y-(y-ty)*s/z,s,smooth)
 }
-$('fit').onclick=()=>fit();$('pct').onclick=()=>zoom(1/z)
-$('plus').onclick=()=>zoom(1.6);$('minus').onclick=()=>zoom(1/1.6)
+$('fit').onclick=()=>fit()
 canvas.onwheel=e=>{
  e.preventDefault()
  if(!e.ctrlKey&&Math.abs(e.deltaX)>0){overview=false;go(tx-e.deltaX,ty-e.deltaY,z,false);return}
@@ -67,9 +76,8 @@ window.onkeydown=e=>{
  let delta={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key]
  if(delta){overview=false;go(tx+delta[0],ty+delta[1],z,false)}
 }
-window.onresize=()=>{if(overview)fit(false);else paint()}
+window.onresize=()=>{
+ if(portrait!==(innerHeight>innerWidth)){draw();fit(false)}
+ else if(overview)fit(false);else paint()
+}
 fit(false)
-document.querySelectorAll('.jump').forEach((btn,i)=>btn.onclick=()=>{
- if(i===2)focusBox(0,1022,innerWidth<720?785:2400,378)
- else focusBox(i*1240,0,1160,1000)
-})
