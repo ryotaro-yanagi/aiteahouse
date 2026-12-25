@@ -2,15 +2,15 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tea House — うつし · Study 10</title>
+<title>AI Tea House — うつし · Study 11</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:white;color:#151515;font:15px/1.5 Arial,"Hiragino Sans","Noto Sans JP",sans-serif}
 main{height:100dvh;display:grid;place-items:center;overflow:auto}
-article{position:relative;width:min(100%,980px);height:min(94dvh,730px);min-height:355px;isolation:isolate}
+article{position:relative;width:min(100%,816px);height:min(94dvh,630px);min-height:355px;isolation:isolate}
 svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#202020;stroke-width:1.1;pointer-events:none}
-.rule{position:absolute;left:2%;width:96%;border-top:1px solid #e0e0e0}
-h2{position:absolute;left:2%;margin:0;font-size:13px;letter-spacing:.02em;line-height:1.5}
+.rule{position:absolute;left:12px;border-top:1px solid #e8e8e8}
+h2{position:absolute;transform:translateY(-50%);left:2%;margin:0;font-size:13px;letter-spacing:.02em;line-height:1.5}
 h2 small{display:block;color:#676767;font-weight:400;font-size:12px}
 button,a{color:inherit;font:inherit;cursor:pointer;background:white;border:none;text-underline-offset:4px}
 article button,.verb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
@@ -18,7 +18,7 @@ article button{padding:0;border:1px solid #262626;border-radius:7px;font-size:va
 article .physical{border-radius:50%;height:var(--dia);width:var(--dia)}
 article .house{background:#161616;color:white;font-weight:600}
 article button:focus-visible,article button:hover{outline:1px solid #161616;outline-offset:3px}
-.verb{font-size:var(--act);padding:2px 4px;background:white;color:#444}
+.verb{font-size:var(--act);padding:2px 6px;background:white;color:#343434;font-weight:500;line-height:1.25}
 .verb.whole{font-weight:600;color:#111;font-size:var(--text);letter-spacing:.1em}
 dialog{border:1px solid #ccc;padding:24px;width:min(92vw,480px);max-height:92dvh;color:inherit}
 dialog::backdrop{background:#fffD}
@@ -30,11 +30,12 @@ section{display:grid;grid-template-columns:1.2fr repeat(3,1fr);align-items:cente
 a{display:inline-grid;align-items:center;min-height:44px;font-variant-numeric:tabular-nums}
 a:nth-of-type(4){grid-column:2}
 a:hover{text-decoration-thickness:2px}
-@media(max-width:700px){
- h2{font-size:10px;left:16px;transform:translate(-50%,-50%) rotate(-90deg);text-align:center;white-space:nowrap}h2 small{font-size:10px}
+@media(max-width:609px) and (min-height:470px){
+ h2{font-size:clamp(9px,2.6vw,12px);transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+ h2 small{font-size:clamp(9px,2.6vw,11px);display:block}
  dialog{padding:12px}
 }
-@media(max-height:490px){article{min-width:650px}article .physical{font-size:11px}.verb{font-size:11px;padding:0 3px}}
+@media(max-height:469px){article{min-width:610px}article .physical{font-size:11px}.verb{padding:0 3px}}
 </style>
 <main>
 <article aria-label="AI Tea House 制作のダイアグラム">
@@ -95,49 +96,64 @@ nodes.forEach((n,i)=>{n.onclick=()=>show(i);n.setAttribute('aria-haspopup','dial
 document.querySelector('#back').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 function draw(){
- const w=chart.clientWidth,h=chart.clientHeight,small=w<=700
- const size=Math.min(15,Math.max(11,w/30),Math.max(10,h*.021))
- const box=Math.min(116,w*.232),ht=Math.min(50,Math.max(36,h*.083))
- const dia=Math.min(102,h*.156,w*.218)
- const left=small?w*.247:Math.max(175,w*.235),right=small?w*.862:w*.87,mid=(left+right)/2
- const a=h*.208,b=h*.493,c=h*.749,d=h*.928
+ const w=chart.clientWidth,h=chart.clientHeight
+ const mobile=w<610, tight=h<470
+ const size=Math.min(15,Math.max(11,w/28),Math.max(11,h*.024))
+ const box=Math.min(110,w*.235),ht=Math.min(46,Math.max(36,h*.075))
+ const dia=Math.min(94,Math.max(64,h*.151),w*.217)
+ const left=mobile?w*.286:w*.25,right=mobile?w*.861:w*.893,mid=(left+right)/2
+ const a=h*.217, b=h*.495, c=h*.757, d=h*.928
  const coords=[[left,a],[mid,a],[right,a],[left,b],[mid,b],[left,c],[right,c],[mid,d]]
  const css=chart.style
- for(let [key,value] of Object.entries({text:size,act:Math.min(13,size*.86),box,ht,dia}))css.setProperty('--'+key,value+'px')
+ const act=Math.min(13,Math.max(10,size*.86))
+ for(let [key,value] of Object.entries({text:size,act,box,ht,dia}))css.setProperty('--'+key,value+'px')
  function place(el,x,y){el.style.left=x+'px';el.style.top=y+'px'}
  nodes.forEach((el,i)=>place(el,...coords[i]))
- chart.querySelectorAll('h2').forEach((el,i)=>el.style.top=(small?[a,b,c][i]:[.015,.36,.612][i]*h)+'px')
- chart.querySelectorAll('.rule').forEach((el,i)=>el.style.top=([.343,.596][i]*h)+'px')
+ const R=dia/2+4,H=ht/2+4,B=box/2+4,roof=h*.047
+ const row=[a,b,c]
+ chart.querySelectorAll('h2').forEach((el,i)=>{
+  place(el,mobile?w*.068:12,row[i])
+ })
+ const sep=[a+R+(b-H-a-R)*.76,b+H+(c-H-b-H)*.73]
+ chart.querySelectorAll('.rule').forEach((el,i)=>{
+  el.style.top=sep[i]+'px'
+  el.style.width=(w-24)+'px'
+ })
  chart.querySelectorAll('.verb').forEach(el=>el.remove())
  let paths=''
  function line(points,type=''){
-  paths+='<path d="M'+points.map(p=>p.join(' ')).join(' L')+'" '+(type==='web'?'stroke="#969696" stroke-dasharray="2 4" stroke-width=".9" marker-end="url(#soft)"':(type?'stroke-dasharray="5 4"':'')+' marker-end="url(#tip)"')+'/>'
+  const style=type==='web'?'stroke="#909090" stroke-dasharray="2 3.5" stroke-width="1" marker-end="url(#soft)"':(type?'stroke-dasharray="5 4"':'')+' marker-end="url(#tip)"'
+  paths+='<path d="M'+points.map(p=>p.join(' ')).join(' L')+'" '+style+'/>'
  }
  function verb(x,y,text,cls=''){
   const el=document.createElement('span');el.className='verb '+cls;el.textContent=text;place(el,x,y);chart.append(el)
  }
- const R=dia/2+3,H=ht/2+3,B=box/2+3,roof=h*.071
  line([[left,a-R],[left,roof],[right,roof],[right,a-R]],'whole')
  verb(mid,roof,'うつし','whole')
  line([[left,a+R],[left,b-H]])
  line([[left,b+H],[left,c-H]])
  line([[mid,b-H],[mid,a+R]])
- const lift=small&&w<520?R*.72:0,dx=Math.sqrt(R*R-lift*lift)
- line([[mid+dx,a-lift],[right-dx,a-lift]])
+ const lift=right-mid-2*R>act*5+35?0:R*.74
+ const reach=Math.sqrt(R*R-lift*lift)
+ line([[mid+reach,a-lift],[right-reach,a-lift]])
  line([[right,a+R],[right,c-H]])
- const v=(a+R+b-H)/2-6
- verb(left,v,'写す');verb(left,(b+c)/2-5,'生成する')
- verb(mid,v,'写す');verb((mid+right)/2,a-lift-17,'実寸に写す')
+ const v=(a+R+b-H)/2
+ verb(left,v,'写す');verb(mid,v,'写す')
+ 
+ verb((mid+right)/2,lift?a-lift-act-5:a,'実寸に写す')
  verb(right,b,'写す')
- const start=left+box*.25,end=mid-box*.25
- line([[start,c-H],[end,b+H]])
- verb((start+end)/2,(c+b)/2,'読み替える')
- const outside=left-B-Math.min(36,w*.024),lane=(mid+right)/2
- line([[left-B,b],[outside,b],[outside,d],[mid-B,d]],'web')
- line([[left,c+H],[left,d-13],[mid-B,d-13]],'web')
- line([[mid,b+H],[mid,d-H]],'web')
- line([[mid+R*.66,a+R*.78],[mid+R*.66,a+R*1.3],[lane,a+R*1.3],[lane,d-H-15],[mid+box*.29,d-H-15],[mid+box*.29,d-H]],'web')
- line([[right,c+H],[right,d],[mid+B,d]])
+ const y=(b+c)/2,offset=box*.27
+ const start=left+B,end=mid-offset
+ line([[start,c],[end,c],[end,b+H]])
+ verb(left,y,'生成する')
+ verb(mobile?end:(start+end)/2,mobile?y:c,'読み替える')
+ const outside=left-B-Math.min(26,w*.017),lane=(mid+right)/2
+ const port=Math.min(10,ht*.2)
+ line([[left-B,b],[outside,b],[outside,d+port],[mid-B,d+port]],'web')
+ line([[left,c+H],[left,d-port],[mid-B,d-port]],'web')
+ line([[mid+offset,b+H],[mid+offset,d-H]],'web')
+ line([[mid+R*.8,a+R*.6],[mid+R*.8,a+R+12],[lane,a+R+12],[lane,d-port],[mid+B,d-port]],'web')
+ line([[right,c+H],[right,d+port],[mid+B,d+port]])
  chart.querySelector('svg g').innerHTML=paths
 }
 new ResizeObserver(draw).observe(chart)
