@@ -10,18 +10,22 @@ main{height:100vh;height:100dvh;overflow:auto hidden;scrollbar-width:none;oversc
 main::-webkit-scrollbar{display:none}
 main:active{cursor:grabbing}
 article{position:relative;margin:auto;height:100%}
-svg{position:absolute;inset:0;pointer-events:none;stroke:#bfcedb;stroke-width:1.2;fill:none;stroke-linejoin:round;stroke-linecap:round}
-.node,.edge,a{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;white-space:nowrap;background:white;border:1.25px solid;border-radius:50%;width:var(--d);height:var(--d)}
-.edge,a{border-radius:99px;color:#125992;border:1px solid #c7d5e1;background:#f5f9fd;font-size:.84em}
-.edge{width:auto;height:auto;padding:.38em .85em}
-a{width:82px;height:38px;font:500 15px/1 Arial,sans-serif;text-decoration:none;font-variant-numeric:tabular-nums;cursor:pointer}
+svg{position:absolute;inset:0;pointer-events:none;stroke:#a6b8c8;stroke-width:1;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.node,a{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;white-space:nowrap;background:white;border:1px solid;border-radius:50%;width:var(--d);height:var(--d)}
+a{border-radius:99px;color:#125992;border:1px solid #c7d5e1;background:#f5f9fd;font-size:.84em}
+
+a{width:70px;height:34px;font:500 13px/1 Arial,sans-serif;text-decoration:none;font-variant-numeric:tabular-nums;cursor:pointer}
 a:before{content:"";position:absolute;inset:-4px}
 a:focus-visible,a:active{background:#125992;color:white}
 @media(hover:hover){a:hover{background:#125992;color:white}}
 @media(max-height:480px){a{height:29px;font-size:13px}}
 .node{align-content:center;gap:.32em;text-align:center}
-.node small{font-size:.73em;font-weight:500;white-space:nowrap;letter-spacing:-.02em}
+.node small{font-size:.83em;font-weight:500;white-space:nowrap;letter-spacing:-.02em}
 @media(max-height:480px){.node small{font-size:.7em}}
+.note{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;font-size:.94em;line-height:1.5}
+.note small{display:block;color:#58616b;font-size:.9em;font-weight:400}
+.decision{color:#125992}
+@media(max-height:400px){section .node{font-size:11px}a:before{inset:-1px}}
 </style>
 <main tabindex="0" aria-label="AI Tea House 制作の流れ">
 <article>
@@ -46,102 +50,83 @@ const place=(item,x,y,d)=>{item.style.left=x+'px';item.style.top=y+'px';if(d)ite
 function layout(){
  const w=main.clientWidth,h=main.clientHeight,mid=h/2
  const ratio=main.scrollLeft/Math.max(1,main.scrollWidth-w)
- const s=Math.min(1.35,Math.max(.84,w/402),Math.max(.68,h/480))
- chart.style.fontSize=16*s+'px'
- const margin=Math.max(22,Math.min(110,w*.075))
- let x=margin,lines='<defs><marker id="tip" orient="auto" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7"><path d="M1 2 L6 7 1 12" stroke="#bfcedb" stroke-width="1.2" fill="none"/></marker></defs>'
- function path(d){lines+='<path d="'+d+'"/>'}
- function arrow(x1,y1,x2,y2){
-  const v=x2-7,c=(x1+v)/2,dy=y2-y1,r=Math.min(9,Math.abs(dy)/2,(v-x1)/3),a=Math.sign(dy)*r
-  path('M'+x1+' '+y1+' H'+(c-r)+' q'+r+' 0 '+r+' '+a+' V'+(y2-a)+' q0 '+a+' '+r+' '+a+' H'+v+' m-5 -5 l5 5 -5 5')
- }
+ const s=Math.min(1.14,Math.max(.94,w/400),Math.max(.9,h/450))
+ const d=86*s,minor=64*s,gap=139*s,margin=Math.max(16,Math.min(52,w*.055))
+ const row=Math.min(140*s,(h-74)/2),fork=Math.min(65*s,row*.57)
+ chart.style.fontSize=13*s+'px'
  const layer=chart.querySelector('.process')
  layer.replaceChildren()
- const pitch=Math.min(137*s,(h-32)/4)
- function node(X,Y,d,title,note='',kind='node'){
-   const item=document.createElement('span')
-   item.className=kind
-   item.append(title)
-   if(note){
-     const sub=document.createElement('small')
-     sub.textContent=note
-     item.append(sub)
-   }
-   layer.append(item)
-   const cx=margin+X*s,cy=mid+Y*pitch
-   place(item,cx,cy,d*s)
-   return {cx,cy,r:d*s/2}
+ const routes=[]
+ const path=(line,tip=false)=>routes.push('<path d="'+line+'"'+(tip?' marker-end="url(#tip)"':'')+'/>')
+ function point(x,y,size,title,note='',type='node'){
+   const el=document.createElement('span')
+   el.className=type
+   el.textContent=title
+   if(note){const sub=document.createElement('small');sub.textContent=note;el.append(sub)}
+   layer.append(el)
+   place(el,x,y,size)
  }
- function connect(from,to,label='',dashed=false){
-   const {cx:a,cy:b,r:ra}=from,{cx:c,cy:d,r:rb}=to
-   const angle=Math.atan2(d-b,c-a)*.66
-   const x1=a+ra*Math.cos(angle),y1=b+ra*Math.sin(angle)
-   const x2=c-rb*Math.cos(angle),y2=d-rb*Math.sin(angle)
-   const k=(x2-x1)*.55
-   const curve='M'+x1+' '+y1+' C'+(x1+k)+' '+y1+' '+(x2-k)+' '+y2+' '+x2+' '+y2
-   lines+='<path d="'+curve+'" '+(dashed?'stroke-dasharray="3 4"':'')+' marker-end="url(#tip)"/>'
-   if(label)node(((x1+x2)/2-margin)/s,((y1+y2)/2-mid)/pitch,0,label,'','edge')
- }
- const tea=node(58,-.5,112,'既存の茶室')
- const training=node(58,1.5,112,'京都の茶室','4軒')
- const elevations=node(252,-.5,94,'立面図','4面')
- const masks=node(252,-1.5,94,'マスク','4枚')
- const prompt=node(252,.5,108,'プロンプト','茶室の特徴')
- const data=node(252,1.5,108,'学習データ','立面図')
- connect(tea,masks)
- connect(tea,elevations)
- connect(tea,prompt)
- connect(training,data)
- const first=node(450,0,134,'生成 I','Stable Diffusion')
- connect(masks,first,'',true)
- connect(elevations,first)
- connect(prompt,first,'',true)
- connect(data,first,'',true)
- function round(start,X,count,choice){
-   ;['東','西','南','北'].forEach((side,i)=>{
-     const images=node(X,i-1.5,88,side+'面',count+'枚')
-     connect(start,images)
-     connect(images,choice)
-   })
- }
- const ai=node(808,0,118,'AIが選択','各面1枚')
- round(first,630,100,ai)
- const second=node(1004,0,124,'生成 II','Gemini')
- const materials=node(1004,-1.48,116,'プロンプト','既製建材を指定')
- connect(ai,second)
- const v=materials.cy+materials.r,stop=second.cy-second.r
- lines+='<path d="M'+materials.cx+' '+v+' V'+stop+'" stroke-dasharray="3 4" marker-end="url(#tip)"/>'
- const human=node(1364,0,138,'人が選択','施工性から各面1枚')
- round(second,1184,50,human)
- const plans=node(1584,-.62,100,'設計図面')
- const model=node(1584,.62,108,'起こし絵図')
- connect(human,plans,'解釈')
- connect(human,model,'解釈')
- const build=node(1778,0,110,'実寸制作')
- connect(plans,build)
- connect(model,build)
- const scans=node(2000,0,114,'3Dスキャン')
- connect(build,scans,'記録')
- x=scans.cx+scans.r
- const compact=h<=480,step=Math.min(64,Math.min((h-44)/8.6,Math.max(compact?31:44,(h-60)/10)))
- const dayD=Math.min(74*s,step*1.85), space=Math.max(26,Math.min(87,(w-114*s-dayD-82-1.55*margin)/2)),dayX=x+space+dayD/2
- const timeX=dayX+dayD/2+space+41
- chart.querySelectorAll('section').forEach((group,i)=>{
-   const y=mid+[-4,-.5,3.5][i]*step
-   place(group.firstElementChild,dayX,y,dayD)
-   arrow(x,mid,dayX-dayD/2,y)
-   const links=group.querySelectorAll('a')
-   links.forEach((el,j)=>{
-     const ty=y+(j-(links.length-1)/2)*step
-     place(el,timeX,ty)
-     arrow(dayX+dayD/2,y,timeX-41,ty)
-   })
+ const col=i=>margin+d/2+i*gap
+ function straight(x,y,end){path('M'+x+' '+y+' H'+(end-5),true)}
+ const stages=[['既存の茶室'],['立面図','4面'],['生成 I','4面 × 100枚'],['生成 II','4面 × 50枚'],null,['実寸制作'],['3Dスキャン']]
+ stages.forEach((stage,i)=>{
+   if(!stage)return
+   point(col(i),mid,d,...stage)
+   if(stages[i+1])straight(col(i)+d/2,mid,col(i+1)-d/2)
  })
- const width=Math.ceil(timeX+41+margin*.78)
+ // Inputs above the axis. Selection criteria below each generation.
+ const details=[
+  [1,'マスク・プロンプト','4面の形と茶室の特徴'],
+  [2,'Stable Diffusion','京都の茶室4軒で学習'],
+  [3,'Gemini','既製建材を指定']
+ ]
+ for(const [i,title,desc] of details){
+   const x=col(i)
+   point(x,mid-row,0,title,desc,'note')
+   const target=i===1?col(2)-gap/2:x
+   const end=i===1?mid:mid-d/2
+   path('M'+x+' '+(mid-row+24)+' V'+(mid-row*.57)+' H'+target+' V'+(end-5),true)
+ }
+ for(const [i,label,desc] of [[2,'AIが選択','各面から1枚'],[3,'人が選択','施工性を考慮し各面1枚']]){
+   const x=col(i)
+   point(x,mid+row,0,label,desc,'note decision')
+   path('M'+x+' '+(mid+d/2)+' V'+(mid+row-24))
+ }
+ // Parallel representations reunite at the full-scale build.
+ const x=col(4),left=x-gap/2,right=x+gap/2
+ path('M'+(col(3)+d/2)+' '+mid+' H'+left)
+ for(const [delta,title] of [[-fork,'設計図面'],[fork,'起こし絵図']]){
+   const y=mid+delta
+   point(x,y,d,title)
+   path('M'+left+' '+mid+' V'+y+' H'+(x-d/2-5),true)
+   path('M'+(x+d/2)+' '+y+' H'+right+' V'+mid)
+ }
+ straight(right,mid,col(5)-d/2)
+ const step=Math.min(52,(h-38)/9)
+ const dayD=Math.min(minor,step*1.6),space=Math.max(26,Math.min(66,(w-d-dayD-70-2*margin)/2))
+ const start=col(6)+d/2,dayX=start+space+dayD/2,timeX=dayX+dayD/2+space+35
+ function branch(start,y,end,ys){
+    const split=(start+end)/2
+    path('M'+start+' '+y+' H'+split+' M'+split+' '+ys[0]+' V'+ys[ys.length-1])
+    ys.forEach(ty=>straight(split,ty,end))
+ }
+ const days=[-4,-.5,3.5].map(k=>mid+k*step)
+ branch(start,mid,dayX-dayD/2,days)
+ chart.querySelectorAll('section').forEach((group,i)=>{
+   const y=days[i]
+   place(group.firstElementChild,dayX,y,dayD)
+   const links=Array.from(group.querySelectorAll('a'))
+   const ys=links.map((a,j)=>y+(j-(links.length-1)/2)*step)
+   links.forEach((el,j)=>place(el,timeX,ys[j]))
+   branch(dayX+dayD/2,y,timeX-35,ys)
+ })
+ const width=Math.ceil(timeX+35+margin)
  chart.style.width=width+'px'
- svg.setAttribute('width',width);svg.setAttribute('height',h);svg.innerHTML=lines
- main.scrollLeft=ratio*(width-w)
+ svg.setAttribute('width',width);svg.setAttribute('height',h)
+ svg.innerHTML='<defs><marker id="tip" orient="auto" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="7" refY="5"><path d="M3 1 L7 5 3 9"/></marker></defs>'+routes.join('')
+ main.scrollLeft=ratio*Math.max(0,width-w)
 }
+
 layout()
 new ResizeObserver(layout).observe(main)
 main.addEventListener('wheel',e=>{
@@ -156,3 +141,4 @@ main.onpointermove=e=>{
 }
 window.onpointerup=window.onpointercancel=()=>drag=null
 </script></html>
+
