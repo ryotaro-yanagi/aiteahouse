@@ -1,0 +1,37 @@
+/* Layout system — adapted from RYTR's 20-column outer grid.
+   20 divisions across the sheet; 18 are the primary live area.
+   Vertical spacing uses a shared baseline rhythm instead of a fixed page height. */
+:root {
+  --columns: 20;
+  --baseline: 8px;
+  --sheet-max: 1440px;
+  --page-width: min(100%, var(--sheet-max));
+  --rule: 1px;
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  align-items: start;
+  width: var(--page-width);
+  margin-inline: auto;
+  padding-block: calc(var(--baseline) * 7) calc(var(--baseline) * 5);
+}
+.sheet > * { min-width: 0; grid-column: 2 / 20; }
+
+/* Working grid: ?grid=1 to reveal; press G to toggle. The overlay is inert. */
+html[data-grid="true"] .sheet::after {
+  content: "";
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(210, 56, 52, .28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(210, 56, 52, .14) 1px, transparent 1px);
+  background-size: calc(100% / var(--columns)) 100%, 100% var(--baseline);
+}
+@media (max-width: 740px) {
+  .sheet { padding-block: calc(var(--baseline) * 4); }
+}
