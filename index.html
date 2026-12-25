@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tea House — Utsushi · Study 16</title>
+<title>AI Tea House — Utsushi · Study 17</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:white;color:#151515;font:15px/1.5 Arial,"Hiragino Sans","Noto Sans JP",sans-serif}
@@ -36,7 +36,7 @@ a:hover{text-decoration-thickness:2px}
  h2 small{font-size:clamp(9px,2.6vw,11px);display:block}
  dialog{padding:12px}
 }
-@media(max-height:469px){article{min-width:610px}article .physical{font-size:11px}.verb{padding:0 3px}}
+@media(max-height:469px){article{min-width:610px}article .physical{font-size:10px}.verb{padding:0 3px}}
 article .verb:not(.whole){padding-inline:2px}
 figure{margin:0 0 18px}
 figure img{display:block;width:100%}
@@ -46,13 +46,30 @@ summary{cursor:pointer;padding:8px 0}
 #info details p{font-size:14px;margin:7px 0}
 article .dataset{border-radius:40px;border:1px dashed #555;font-size:calc(var(--text)*.94)}
 article button{line-height:1.16}
-h1{position:absolute;left:12px;bottom:0;font-size:var(--act);margin:0;line-height:1.4}
-h1 span{font-weight:400;margin-left:.8em}
+article{height:100%;width:100%;min-height:0}
+.plate{margin:0;display:grid;width:min(100%,816px);height:min(95dvh,698px);grid-template-rows:minmax(0,1fr) auto;gap:5px}
+.credits{display:block;margin:0 12px;text-align:left;font:clamp(11px,1.55vw,12px)/1.42 Arial,sans-serif;color:#333}
+.credits h1{font-size:1.12em;line-height:1.3;margin:0 0 .3em;color:#151515}
+.credits time{font-weight:400}
+.credits a{display:inline;min-height:0;white-space:nowrap;text-decoration:underline;text-decoration-color:#bbb}
+.credits a:hover,.credits a:focus-visible{text-decoration-color:currentColor}
+.credits .role{white-space:nowrap}
+@media(max-width:609px){
+ .plate{height:min(95dvh,756px)}
+ .credits{font-size:clamp(11px,2.95vw,12px)}
+ .credits .design{display:block}
+}
+@media(max-height:469px){
+ .plate{width:min(100%,816px);min-width:610px;min-height:350px;height:98dvh;gap:0}
+ .credits{font-size:10px;line-height:1.25}
+ .credits h1{margin-bottom:1px}
+}
 h2{font-size:var(--act);font-weight:500;color:#555;transform:translate(-50%,-50%)}
 .verb{text-align:center;white-space:pre}
 @media(max-width:609px){h2{transform:translate(-50%,-50%) rotate(-90deg)}}
 </style>
 <main>
+<figure class="plate">
 <article aria-label="AI Tea House process diagram">
 <div class="rule"></div><div class="rule"></div>
 <svg aria-hidden="true"><defs><marker id="tip" orient="auto" markerWidth="7" markerHeight="6" refX="6" refY="3"><path stroke="none" fill="#222" d="M0 0L6 3L0 6Z"/></marker></defs><g></g></svg>
@@ -69,8 +86,15 @@ h2{font-size:var(--act);font-weight:500;color:#555;transform:translate(-50%,-50%
 <button>3D Scans</button>
 <button>Website</button>
 <button class="dataset">Training Data</button>
-<h1>AI Tea House <span>Is copying a form of making?</span></h1>
-</article></main>
+</article>
+<figcaption class="credits">
+<h1>AI Tea House <time datetime="2025-11">(November 2025)</time></h1>
+<div><i>Matsugasaki Festival 2025</i>, Kyoto Institute of Technology, Kyoto.</div>
+<span class="role design">Design: <a href="https://www.instagram.com/kazuki_ue1011/" target="_blank" rel="noopener" title="@kazuki_ue1011">Kazuki Uemura</a>, <a href="https://www.instagram.com/ryotaro_yanagi/" target="_blank" rel="noopener" title="@ryotaro_yanagi">Ryotaro Yanagi</a>.</span>
+<span class="role">Production: <a href="https://www.instagram.com/viray_lab/" target="_blank" rel="noopener" title="@viray_lab">Erwin Viray Lab</a>.</span>
+<span class="role">Photo: Ryotaro Yanagi.</span>
+</figcaption>
+</figure></main>
 <dialog aria-labelledby="title"><header><strong id="title"></strong><button id="back" aria-label="Close">×</button></header>
 <div id="info"></div>
 <div id="times">
@@ -121,12 +145,12 @@ document.querySelector('#back').onclick=()=>dialog.close()
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 function draw(){
  const w=chart.clientWidth,h=chart.clientHeight
- const mobile=w<610, tight=h<470
+ const mobile=w<610, tight=h<445
  const size=Math.min(mobile?14:15,Math.max(11,w/(mobile?30:28)),Math.max(11,h*.024))
  const box=Math.min(114,w*.242),ht=Math.min(46,Math.max(mobile?44:34,h*.075))
- const dia=Math.min(100,Math.max(mobile?68:62,h*.145),w*.244)
+ const dia=Math.min(100,Math.max(mobile?68:66,h*.143),w*.244)
  const mid=w/2,left=w*(mobile ? .20 : .23),right=w-left
- const a=h*.187, d=h*.878, step=(d-a)/3, b=a+step, c=b+step
+ const a=h*(tight ? .195 : .187), d=h*.886, step=(d-a)/3, b=a+step+(tight?24:0), c=(b+d)/2
  const pitch=right-mid, plan=mid+pitch*.5
  const coords=[[left,a],[mid,a],[right,a],[left,b],[plan,b],[left,c],[mid,c],[right,c],[mid,d],[left,d]]
  const css=chart.style
@@ -163,7 +187,7 @@ function draw(){
  line([[left,d-H],[left,c+H]])
  verb(left,(c+d)/2,'Train')
  line([[left+B,c],[mid-B,c]])
- const up=mid-box*.285
+ const up=mid-Math.min(box*.285,R*.76)
  const port=Math.min(box*.32,pitch*.25)
  const side=Math.min(R*.70,pitch/2-port)
  const down=mid+side,build=right-side
