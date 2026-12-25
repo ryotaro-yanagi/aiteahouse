@@ -18,7 +18,7 @@ h1 { font-size: clamp(48px, 5.5vw, 80px); font-weight: 500; line-height: 1.0; le
 .overview { grid-column: 11 / 20; min-width: 0; margin: 4px 0 calc(var(--baseline) * 7); }
 .overview .label { margin-bottom: var(--baseline); }
 .overview p { max-width: 62ch; }
-.overview-jp { margin-top: calc(var(--baseline) * 3); }
+.overview-en { margin-top: calc(var(--baseline) * 3); }
 .overview-jp p { font-size: 14px; line-height: 24px; }
 .process, .archive, .colophon {
   display: grid;
@@ -53,8 +53,9 @@ a:hover { color: var(--muted); }
 .project-info > div:nth-child(2) { grid-column: 7 / 11; }
 .project-info > div:nth-child(3) { grid-column: 11 / 15; }
 .project-info > div:nth-child(4) { grid-column: 15 / 19; }
-.project-info dt { font-size: 12px; color: var(--muted); line-height: 16px; }
-.project-info dd { font-size: 13px; line-height: 20px; margin-top: var(--baseline); overflow-wrap: anywhere; }
+.project-info p { font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+.project-info a { color: var(--muted); }
+.project-info a:hover { text-decoration: underline; }
 .copyright { grid-column: 1 / 19; color: var(--muted); font-size: 11px; line-height: 16px; margin-top: calc(var(--baseline) * 5); }
 @media (max-width: 1000px) and (min-width: 741px) {
   .day-groups { grid-column: 6 / 19; column-gap: 20px; }
@@ -75,8 +76,7 @@ a:hover { color: var(--muted); }
   .day-groups { grid-template-columns: minmax(0, 1fr); gap: calc(var(--baseline) * 4); margin-top: calc(var(--baseline) * 2); }
   .day-caption { min-height: auto; padding-top: 0; padding-bottom: var(--baseline); }
   .scan-list a { grid-template-columns: 32px minmax(0, 1fr) 18px; }
-  .project-info > div:nth-child(1), .project-info > div:nth-child(3) { grid-column: 1 / 10; }
-  .project-info > div:nth-child(2), .project-info > div:nth-child(4) { grid-column: 10 / 19; }
+  .project-info > div:nth-child(n) { grid-column: 1 / 19; }
   .copyright { margin-top: calc(var(--baseline) * 3); }
 }
 @media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
