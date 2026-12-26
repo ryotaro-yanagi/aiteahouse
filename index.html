@@ -305,7 +305,6 @@ h2{font-size:calc(var(--act)*.94);font-weight:430;color:#666;transform:translate
 .verb{text-align:center;white-space:pre}
 article h2{transform:translateY(-50%);line-height:1}
 @media(max-width:609px) and (min-height:470px){article h2{writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg)}}
-body,main,aside{touch-action:pan-y pinch-zoom}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 </style>
 <main>
@@ -551,31 +550,7 @@ function draw(){
 }
 new ResizeObserver(()=>{draw();positionNote()}).observe(chart)
 
-// One horizontal gesture per page. Vertical travel and pinch stay native.
-let swipe=null,swallowedUntil=0
-document.addEventListener('pointerdown',e=>{
- swallowedUntil=0
- if(!e.isPrimary||e.button!==0||e.pointerType==='mouse'){swipe=null;return}
- swipe={id:e.pointerId,x:e.clientX,y:e.clientY}
-})
-document.addEventListener('pointercancel',()=>swipe=null)
-document.addEventListener('pointerup',e=>{
- if(!swipe||swipe.id!==e.pointerId)return
- const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y
- swipe=null
- if(Math.abs(dx)<52||Math.abs(dx)<Math.abs(dy)*1.6)return
- swallowedUntil=performance.now()+400
- if(active===7){if(dx<0)dismiss();return}
- if(dx>0)show(7)
- else location.assign('./process/')
-})
-document.addEventListener('click',e=>{
- if(e.detail&&performance.now()<swallowedUntil){
-  e.preventDefault();e.stopImmediatePropagation()
- }
-},true)
 window.addEventListener('pageshow',e=>{
- swallowedUntil=0
  if(e.persisted&&active!==7)dismiss()
 })
 </script></html>
