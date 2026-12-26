@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Tea House — Utsushi · Study 33</title>
+<title>AI Tea House — Utsushi · Study 34</title>
 <style>
 /* Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
 
@@ -305,6 +305,8 @@ h2{font-size:calc(var(--act)*.94);font-weight:430;color:#666;transform:translate
 .verb{text-align:center;white-space:pre}
 article h2{transform:translateY(-50%);line-height:1}
 @media(max-width:609px) and (min-height:470px){article h2{writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg)}}
+body,main,aside{touch-action:pan-y pinch-zoom}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 </style>
 <main>
 <figure class="plate">
@@ -353,7 +355,7 @@ article h2{transform:translateY(-50%);line-height:1}
 <script>
 const chart=document.querySelector('article'), nodes=[...chart.querySelectorAll('button')]
 const note=document.querySelector('aside'),info=document.querySelector('#info')
-const pdf='<a target="_blank" rel="noopener" href="./process/">View the process diagram <svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14"><path d="M2 12L12 2M3 2H12V11"/></svg></a>'
+const pdf='<a href="./process/">View the process diagram <svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14"><path d="M2 12L12 2M3 2H12V11"/></svg></a>'
 const scan='<button style="color:var(--scan-ink)" onclick="show(7)">Explore the 3D scans <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M1 7H13M8 2L13 7L8 12"/></svg></button>'
 function faces(key,title){
  return '<figure><img src="data:image/jpeg;base64,'+images[key]+'" alt="'+title+' — four elevations"><figcaption><span>East</span><span>West</span><span>South</span><span>North</span></figcaption></figure>'
@@ -548,4 +550,32 @@ function draw(){
  chart.querySelector('svg g').innerHTML=paths
 }
 new ResizeObserver(()=>{draw();positionNote()}).observe(chart)
+
+// One horizontal gesture per page. Vertical travel and pinch stay native.
+let swipe=null,swallowedUntil=0
+document.addEventListener('pointerdown',e=>{
+ swallowedUntil=0
+ if(!e.isPrimary||e.button!==0||e.pointerType==='mouse'){swipe=null;return}
+ swipe={id:e.pointerId,x:e.clientX,y:e.clientY}
+})
+document.addEventListener('pointercancel',()=>swipe=null)
+document.addEventListener('pointerup',e=>{
+ if(!swipe||swipe.id!==e.pointerId)return
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y
+ swipe=null
+ if(Math.abs(dx)<52||Math.abs(dx)<Math.abs(dy)*1.6)return
+ swallowedUntil=performance.now()+400
+ if(active===7){if(dx<0)dismiss();return}
+ if(dx>0)show(7)
+ else location.assign('./process/')
+})
+document.addEventListener('click',e=>{
+ if(e.detail&&performance.now()<swallowedUntil){
+  e.preventDefault();e.stopImmediatePropagation()
+ }
+},true)
+window.addEventListener('pageshow',e=>{
+ swallowedUntil=0
+ if(e.persisted&&active!==7)dismiss()
+})
 </script></html>

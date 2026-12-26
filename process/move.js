@@ -1,8 +1,9 @@
-let stack=[],previousView=null
+let stack=[]
 let z=1,tx=0,ty=0,anim=0,overview=true
 const points=new Map(),clamp=v=>Math.max(Math.min(innerWidth/extent[2],(Math.max(60,innerHeight-110))/extent[3])*.65,Math.min(32,v))
 function paint(){
  board.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'
+ $('undo').disabled=!stack.length
  const fitButton=$('fit')
  if(fitButton.getAttribute('aria-pressed')!==String(overview)){
   fitButton.setAttribute('aria-pressed',String(overview))
@@ -38,16 +39,21 @@ function go(a,b,s,smooth){
  }
  anim=requestAnimationFrame(tick)
 }
+function remember(key=null){
+ stack.push({key,tx,ty,z,overview})
+ if(stack.length>24)stack.shift()
+}
+function previous(){
+ const state=stack.pop()
+ if(!state)return
+ overview=state.overview
+ if(overview)fit()
+ else go(state.tx,state.ty,state.z,true)
+}
+$('undo').onclick=previous
 function choose(key,fn){
- const last=stack.at(-1)
- if(last?.key===key){
-   stack.pop();overview=last.overview
-   go(last.tx,last.ty,last.z,true)
- }else{
-   stack.push({key,tx,ty,z,overview})
-   if(stack.length>12)stack.shift()
-   fn()
- }
+ if(stack.at(-1)?.key===key)return previous()
+ remember(key);fn()
 }
 function focusBox(x,y,w,h,fraction){
  overview=false
@@ -55,29 +61,27 @@ function focusBox(x,y,w,h,fraction){
  go(innerWidth/2-x*s,innerHeight/2-10-y*s,s,true)
 }
 function fit(smooth=true){
- if(!overview)previousView={tx,ty,z,stack}
- stack=[];overview=true
+ if(!overview)remember()
+ overview=true
  const [x,y,w,h]=extent
  const s=Math.min((innerWidth-28)/w,Math.max(64,innerHeight-134)/h)
  go(innerWidth/2-x*s,innerHeight/2-34-y*s,s,smooth)
 }
 function zoom(f,x=innerWidth/2,y=innerHeight/2,smooth=true){
- stack=[];overview=false;let s=clamp(z*f)
+ if(smooth)remember()
+ overview=false;let s=clamp(z*f)
  go(x-(x-tx)*s/z,y-(y-ty)*s/z,s,smooth)
 }
-$('fit').onclick=()=>{
- if(!overview||!previousView)return fit()
- overview=false
- stack=previousView.stack
- go(previousView.tx,previousView.ty,previousView.z,true)
- previousView=null
-}
+$('fit').onclick=()=>overview&&stack.length?previous():fit()
+let lastWheel=-Infinity
 canvas.onwheel=e=>{
  e.preventDefault()
- if(!e.ctrlKey&&Math.abs(e.deltaX)>0){stack=[];overview=false;go(tx-e.deltaX,ty-e.deltaY,z,false);return}
+ if(performance.now()-lastWheel>250)remember()
+ lastWheel=performance.now()
+ if(!e.ctrlKey&&Math.abs(e.deltaX)>0){overview=false;go(tx-e.deltaX,ty-e.deltaY,z,false);return}
  zoom(Math.exp(-e.deltaY*(e.ctrlKey?.012:e.deltaMode?.06:.002)),e.clientX,e.clientY,false)
 }
-let origin,moved=false
+let origin,moved=false,recorded=false
 function gesture(){
  let [a,b=a]=points.values()
  return [(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2,Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))]
@@ -85,13 +89,14 @@ function gesture(){
 canvas.onpointerdown=e=>{
  if(e.button!==0)return
  cancelAnimationFrame(anim)
- if(!points.size){origin=e;moved=false}else moved=true
+ if(!points.size){origin=e;moved=false;recorded=false}else moved=true
  points.set(e.pointerId,e);e.target.setPointerCapture(e.pointerId)
 }
 canvas.onpointermove=e=>{
  if(!points.has(e.pointerId))return
  if(!moved&&Math.hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)<4)return
- moved=true;stack=[];overview=false
+ if(!recorded){remember();recorded=true}
+ moved=true;overview=false
  let [x,y,d]=gesture();points.set(e.pointerId,e)
  let [a,b,l]=gesture(),s=clamp(z*l/d)
  go(a-(x-tx)*s/z,b-(y-ty)*s/z,s,false)
@@ -105,7 +110,7 @@ window.onkeydown=e=>{
  if(['+','='].includes(e.key))zoom(1.6)
  if(e.key==='-')zoom(1/1.6)
  let delta={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key]
- if(delta){stack=[];overview=false;go(tx+delta[0],ty+delta[1],z,false)}
+ if(delta){if(!e.repeat)remember();overview=false;go(tx+delta[0],ty+delta[1],z,false)}
 }
 
 function entry(){
@@ -119,14 +124,29 @@ let W=innerWidth,H=innerHeight
 window.onresize=()=>{
  const dx=(innerWidth-W)/2,dy=(innerHeight-H)/2
  W=innerWidth;H=innerHeight
- if(previousView){
-  previousView.tx+=dx;previousView.ty+=dy
-  for(const state of previousView.stack){state.tx+=dx;state.ty+=dy}
- }
+ for(const state of stack){state.tx+=dx;state.ty+=dy}
  if(overview)fit(false)
- else{
-  for(const state of stack){state.tx+=dx;state.ty+=dy}
-  go(tx+dx,ty+dy,z,false)
- }
+ else go(tx+dx,ty+dy,z,false)
 }
-entry()
+// Keep the viewport local to this tab, including when the diagram was opened directly.
+const viewKey='tea-house-study34'
+function snapshot({tx,ty,z,overview}){
+ return {x:(W/2-tx)/z,y:(H/2-ty)/z,z,overview}
+}
+function unpack({x,y,z,overview}){
+ if(![x,y,z].every(Number.isFinite)||z<=0)throw Error('Invalid view')
+ return {tx:W/2-x*z,ty:H/2-y*z,z,overview}
+}
+window.addEventListener('pagehide',()=>{
+ try{sessionStorage.setItem(viewKey,JSON.stringify({current:snapshot({tx,ty,z,overview}),history:stack.map(snapshot)}))}catch{}
+})
+try{
+ const saved=JSON.parse(sessionStorage.getItem(viewKey))
+ if(saved){
+  const current=unpack(saved.current)
+  stack=saved.history.map(unpack)
+  overview=current.overview
+  if(overview)fit(false)
+  else go(current.tx,current.ty,current.z,false)
+ }else entry()
+}catch{entry()}

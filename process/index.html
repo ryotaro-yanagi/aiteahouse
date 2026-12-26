@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AI Tea House — Utsushi · Study 33</title>
+<title>AI Tea House — Utsushi · Study 34</title>
 <link rel="stylesheet" href="type.css">
 <style>
 *{box-sizing:border-box}
@@ -11,12 +11,12 @@ body{margin:0;color:#161616;font:14px Inter,Arial,sans-serif;overflow:hidden}
 #board>*{position:absolute}
 button,a{color:inherit;font:inherit;background:none;border:none;padding:0;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid #0171c5}
-nav{position:fixed;bottom:max(18px,calc(env(safe-area-inset-bottom) + 8px));left:50%;transform:translateX(-50%);display:flex;gap:12px;padding:8px;background:#fff;border-radius:13px;box-shadow:0 2px 7px rgb(0 0 0 / 14%),0 1px 3px rgb(0 0 0 / 9%)}
-nav :is(a,button){display:grid;place-items:center;position:relative;width:32px;height:32px;border-radius:5px;color:#191919}
-nav :is(a,button)::after{content:"";position:absolute;inset:-6px}
-nav svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round}
+nav{position:fixed;bottom:max(18px,calc(env(safe-area-inset-bottom) + 8px));left:50%;transform:translateX(-50%);display:flex;gap:16px;padding:6px 8px;background:#fff;border-radius:11px;box-shadow:0 2px 7px rgb(0 0 0 / 14%),0 1px 3px rgb(0 0 0 / 9%)}
+nav :is(a,button){display:grid;place-items:center;position:relative;width:28px;height:28px;border-radius:5px;color:#191919}
+nav :is(a,button)::after{content:"";position:absolute;inset:-8px}
+nav svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round}
 @media(hover:hover){nav :is(a,button):hover{background:#f2f2f2}}
-nav :is(a,button):active,#fit[aria-pressed="true"]{background:#0d99ff;color:white}
+nav :is(a,button:enabled):active,#fit[aria-pressed="true"]{background:#0171c5;color:white}
 #board button{cursor:zoom-in}
 .photo,.group{background:white center/contain no-repeat;mix-blend-mode:multiply}
 .group{display:grid}
@@ -40,10 +40,13 @@ nav :is(a,button):active,#fit[aria-pressed="true"]{background:#0d99ff;color:whit
 .memo{font-style:italic}
 .title{font-size:31px;text-align:center}
 #board div:not(.group){pointer-events:none}
+#undo:disabled{opacity:.3;cursor:default;background:none}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 </style>
 <main id="canvas" aria-label="Zoomable tea house process"><div id="board"></div></main>
 <nav aria-label="Diagram controls">
 <a href="../" title="Back to AI Tea House" aria-label="Back to AI Tea House"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M17.5 10H2.5M9 3.5 2.5 10 9 16.5"/></svg></a>
+<button id="undo" disabled title="Previous view" aria-label="Previous view"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7.5 2.5 2.5 7.5l5 5M3 7.5h9a4.8 4.8 0 0 1 0 9.6H9"/></svg></button>
 <button id="fit" aria-pressed="false" aria-label="Fit diagram" title="Fit diagram"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2.5 7V2.5H7 M13 2.5H17.5V7 M17.5 13V17.5H13 M7 17.5H2.5V13"/></svg></button>
 </nav>
 <div id="detail"></div>
