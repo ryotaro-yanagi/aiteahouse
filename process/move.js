@@ -1,11 +1,13 @@
-let stack=[]
+let stack=[],previousView=null
 let z=1,tx=0,ty=0,anim=0,overview=true
 const points=new Map(),clamp=v=>Math.max(Math.min(innerWidth/extent[2],(Math.max(60,innerHeight-110))/extent[3])*.65,Math.min(32,v))
 function paint(){
  board.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'
- $('fit').disabled=overview
- const pct=Math.round(z*100)+'%'
- if($('percent').textContent!==pct)$('percent').textContent=pct
+ const fitButton=$('fit')
+ if(fitButton.getAttribute('aria-pressed')!==String(overview)){
+  fitButton.setAttribute('aria-pressed',String(overview))
+  fitButton.title=overview?'Restore previous view':'Fit diagram'
+ }
  canvas.style.setProperty('--dots',Math.min(.14,.045+.038*z))
  let size=32*z
  while(size>0&&size<21)size*=2
@@ -53,6 +55,7 @@ function focusBox(x,y,w,h,fraction){
  go(innerWidth/2-x*s,innerHeight/2-10-y*s,s,true)
 }
 function fit(smooth=true){
+ if(!overview)previousView={tx,ty,z,stack}
  stack=[];overview=true
  const [x,y,w,h]=extent
  const s=Math.min((innerWidth-28)/w,Math.max(64,innerHeight-134)/h)
@@ -62,7 +65,13 @@ function zoom(f,x=innerWidth/2,y=innerHeight/2,smooth=true){
  stack=[];overview=false;let s=clamp(z*f)
  go(x-(x-tx)*s/z,y-(y-ty)*s/z,s,smooth)
 }
-$('fit').onclick=()=>fit()
+$('fit').onclick=()=>{
+ if(!overview||!previousView)return fit()
+ overview=false
+ stack=previousView.stack
+ go(previousView.tx,previousView.ty,previousView.z,true)
+ previousView=null
+}
 canvas.onwheel=e=>{
  e.preventDefault()
  if(!e.ctrlKey&&Math.abs(e.deltaX)>0){stack=[];overview=false;go(tx-e.deltaX,ty-e.deltaY,z,false);return}
@@ -110,6 +119,10 @@ let W=innerWidth,H=innerHeight
 window.onresize=()=>{
  const dx=(innerWidth-W)/2,dy=(innerHeight-H)/2
  W=innerWidth;H=innerHeight
+ if(previousView){
+  previousView.tx+=dx;previousView.ty+=dy
+  for(const state of previousView.stack){state.tx+=dx;state.ty+=dy}
+ }
  if(overview)fit(false)
  else{
   for(const state of stack){state.tx+=dx;state.ty+=dy}
