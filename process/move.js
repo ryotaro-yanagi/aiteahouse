@@ -10,9 +10,9 @@ function paint(){
  while(size>42)size/=2
  canvas.style.backgroundSize=size+'px '+size+'px'
  canvas.style.backgroundPosition=(tx-size/2)+'px '+(ty-size/2)+'px'
- board.style.setProperty('--detail',Math.min(1,Math.max(0,(z-.65)*2)))
+ board.style.setProperty('--detail',z>.94?1:0)
  board.style.setProperty('--ink',Math.min(4.8,Math.max(1,2.4/z)))
- let cx=(innerWidth/2-tx)/z,cy=(innerHeight/2+20-ty)/z,txt=''
+ let cx=(innerWidth/2-tx)/z,cy=(innerHeight/2-10-ty)/z,txt=''
  for(const g of groups){
  const col=Math.floor((cx-g.x+g.w/2)/32),row=Math.floor((cy-g.y+g.w/2)/32)
  if(col>=0&&row>=0&&col<g.n&&row<g.n&&g.w*z>Math.min(innerWidth,innerHeight-120)*.45){
@@ -48,13 +48,13 @@ function choose(key,fn){
 function focusBox(x,y,w,h,fraction){
  overview=false
  const s=clamp(Math.min((innerWidth-22)/w,Math.max(64,innerHeight-96)/h)*fraction)
- go(innerWidth/2-x*s,innerHeight/2+20-y*s,s,true)
+ go(innerWidth/2-x*s,innerHeight/2-10-y*s,s,true)
 }
 function fit(smooth=true){
  stack=[];overview=true
  const [x,y,w,h]=extent
- const s=Math.min((innerWidth-28)/w,Math.max(64,innerHeight-85)/h)
- go(innerWidth/2-x*s,innerHeight/2+22-y*s,s,smooth)
+ const s=Math.min((innerWidth-28)/w,Math.max(64,innerHeight-124)/h)
+ go(innerWidth/2-x*s,innerHeight/2-22-y*s,s,smooth)
 }
 function zoom(f,x=innerWidth/2,y=innerHeight/2,smooth=true){
  stack=[];overview=false;let s=clamp(z*f)
@@ -96,8 +96,22 @@ window.onkeydown=e=>{
  let delta={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key]
  if(delta){stack=[];overview=false;go(tx+delta[0],ty+delta[1],z,false)}
 }
-window.onresize=()=>{
- if(portrait!==(innerHeight>innerWidth)){draw();fit(false)}
- else if(overview)fit(false);else paint()
+
+function entry(){
+ const side=Math.min(innerWidth,innerHeight)
+ const scale=Math.min(.84,Math.max(.28,side/(innerWidth<680?1210:1580)))
+ const center=innerWidth<680?0:335
+ overview=false; stack=[]
+ go(innerWidth/2-center*scale,innerHeight/2-22-(innerWidth<680?126:250)*scale,scale,false)
 }
-fit(false)
+let W=innerWidth,H=innerHeight
+window.onresize=()=>{
+ const dx=(innerWidth-W)/2,dy=(innerHeight-H)/2
+ W=innerWidth;H=innerHeight
+ if(overview)fit(false)
+ else{
+  for(const state of stack){state.tx+=dx;state.ty+=dy}
+  go(tx+dx,ty+dy,z,false)
+ }
+}
+entry()
