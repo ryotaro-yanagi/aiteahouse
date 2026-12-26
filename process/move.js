@@ -4,6 +4,8 @@ const points=new Map(),clamp=v=>Math.max(Math.min(innerWidth/extent[2],(Math.max
 function paint(){
  board.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')'
  $('fit').disabled=overview
+ const pct=Math.round(z*100)+'%'
+ if($('percent').textContent!==pct)$('percent').textContent=pct
  canvas.style.setProperty('--dots',Math.min(.14,.045+.038*z))
  let size=32*z
  while(size>0&&size<21)size*=2
@@ -53,8 +55,8 @@ function focusBox(x,y,w,h,fraction){
 function fit(smooth=true){
  stack=[];overview=true
  const [x,y,w,h]=extent
- const s=Math.min((innerWidth-28)/w,Math.max(64,innerHeight-124)/h)
- go(innerWidth/2-x*s,innerHeight/2-22-y*s,s,smooth)
+ const s=Math.min((innerWidth-28)/w,Math.max(64,innerHeight-134)/h)
+ go(innerWidth/2-x*s,innerHeight/2-34-y*s,s,smooth)
 }
 function zoom(f,x=innerWidth/2,y=innerHeight/2,smooth=true){
  stack=[];overview=false;let s=clamp(z*f)

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AI Tea House — Utsushi · Study 31</title>
+<title>AI Tea House — Utsushi · Study 32</title>
 <link rel="stylesheet" href="type.css">
 <style>
 *{box-sizing:border-box}
@@ -11,18 +11,12 @@ body{margin:0;color:#161616;font:14px Inter,Arial,sans-serif;overflow:hidden}
 #board>*{position:absolute}
 button,a{color:inherit;font:inherit;background:none;border:none;padding:0;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid #0171c5}
-a,#fit{position:fixed;background:white}
-a{left:calc(max(0px,50vw - 408px) + min(4.5vw,37px));bottom:max(2.5dvh,50dvh - 349px);font:11px/1.45 recursive,sans-serif;color:#333;box-shadow:0 0 0 6px white}
-a strong{display:block;font-size:1.13em;line-height:1.3;margin-bottom:.3em;color:#151515}
-a time{font-weight:430}
-a:after{content:'';display:block;height:1.45em}
-@media(max-width:609px){a{left:max(10px,2.8vw);bottom:max(2.5dvh,50dvh - 378px);font-size:clamp(10px,2.62vw,11px)}a:after{height:2.9em}}
-@media(max-height:469px){a{bottom:1dvh;font-size:10px;line-height:1.25}a strong{margin-bottom:1px}a:after{height:1.25em}}
-#fit{top:max(12px,env(safe-area-inset-top));height:44px;transition:opacity .25s}
-#fit[disabled]{opacity:0;pointer-events:none}
-@media(hover:none){button:hover,a:hover{color:inherit}}
-#fit{right:12px;width:44px}
-@media(hover:hover){button:hover,a:hover{color:#0171c5}}
+nav{position:fixed;bottom:max(18px,calc(env(safe-area-inset-bottom) + 8px));left:50%;transform:translateX(-50%);display:flex;align-items:center;padding:0 3px;border:1px solid #0002;border-radius:12px;background:#fff;box-shadow:0 2px 9px #0000000e,0 1px 2px #00000008}
+nav a,nav button{display:grid;place-items:center;width:44px;height:44px;border-radius:9px}
+#percent{width:62px;font:450 12px/18px Inter,sans-serif;font-variant-numeric:tabular-nums;border-inline:1px solid #e6e6e6;text-align:center;user-select:none}
+#fit:disabled{color:#aaa;cursor:default}
+@media(hover:hover){nav :is(a,button:enabled):hover{background:#f4f4f4;color:#0171c5}}
+nav :is(a,button):active{color:#0171c5}
 #board button{cursor:zoom-in}
 .photo,.group{background:white center/contain no-repeat;mix-blend-mode:multiply}
 .group{display:grid}
@@ -48,12 +42,15 @@ a:after{content:'';display:block;height:1.45em}
 #board div:not(.group){pointer-events:none}
 </style>
 <main id="canvas" aria-label="Zoomable tea house process"><div id="board"></div></main>
-<a href="../" aria-label="Back to AI Tea House"><strong>AI Tea House <time>(2025)</time></strong>← Process diagram</a>
+<nav aria-label="Diagram controls">
+<a href="../" title="Back to AI Tea House" aria-label="Back to AI Tea House"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 10H3M9 4l-6 6 6 6"/></svg></a>
+<span id="percent" aria-label="Zoom level"></span>
 <button id="fit" disabled aria-label="Fit diagram" title="Fit diagram"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7V2H7 M11 2H16V7 M16 11V16H11 M7 16H2V11"/></svg></button>
+</nav>
 <div id="detail"></div>
 <script>
 const $=id=>document.getElementById(id),board=$('board'),canvas=$('canvas')
-const extent=[455,502,2600,2530],groups=[]
+const extent=[487,558,2800,2870],groups=[]
 const names=['East','West','South','North']
 function add(x,y,w,h,cls,html='',fn){
  const el=document.createElement(fn?'button':'div')
@@ -98,63 +95,63 @@ function label(x,y,w,t){
  add(x-w/2,y-14,w,28,'tag',t)
 }
 function cluster(x,y,i){
- const n=i?5:10,r=i?460:540,h=n*16,stage=i?'II':'I'
+ const n=i?5:10,r=i?502:582,h=n*16,stage=i?'II':'I'
  photo(i?'paper':'1198',x,y-12,248,172,'Okoshi-ezu '+stage)
- label(x,y+91,210,'Paper model '+stage)
- const start=i?411:429
+ label(x,y+104,210,'Paper model '+stage)
+ const start=i?439:457
  const ax=x-start,ay=y-start
  add(ax-128,ay-25,256,50,'title','Generate '+stage,()=>focusBox(ax,ay,556,520,.83))
- note(ax-109,ay+29,272,i?'Gemini · 4 × 25 shown':'Stable Diffusion · 4 × 100','sub')
+ note(ax-109,ay+36,272,i?'Gemini · 4 × 25 shown':'Stable Diffusion · 4 × 100','sub')
  // Shared inputs fan out to every elevation. Selected drawings converge on the model.
  
- line('M'+(ax+121)+' '+ay+'H'+(x-h-10),true)
- line('M'+ax+' '+(ay+63)+'V'+(y-h-10),true)
- const corner=341
+ line('M'+(ax+121)+' '+ay+'H'+(x-h-21),true)
+ line('M'+ax+' '+(ay+79)+'V'+(y-h-21),true)
+ const corner=376
  const fork=x-corner,level=y-corner
- line('M'+(ax+74)+' '+(ay+58)+'L'+fork+' '+level+'H'+(x-11)+'M'+(x+11)+' '+(y-corner)+'H'+(x+r)+'V'+(y-h-10),true)
+ line('M'+(ax+61)+' '+(ay+73)+'L'+fork+' '+level+'H'+(x-11)+'M'+(x+11)+' '+(y-corner)+'H'+(x+r)+'V'+(y-h-21),true)
  line('M'+fork+' '+level+'V'+(y-11)+'M'+(x-corner)+' '+(y+11)+'V'+(y+r)+'H'+(x-h-9),true)
  ;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b],j)=>{
  const X=x+a*r,Y=y+b*r
  grid(n,j,X,Y)
- note(X-h,Y-h-32,130,names[j],'direction')
- face(i?3:2,j,x+237*a,y+237*b,118)
- for(const [u,v] of [[r-h-4,300],[174,a?131:(b>0?110:105)]])
+ note(X-h,Y-h-44,130,names[j],'direction')
+ face(i?3:2,j,x+266*a,y+266*b,118)
+ for(const [u,v] of [[r-h-15,335],[200,a?143:(b>0?137:115)]])
  line('M'+(x+a*u)+' '+(y+b*u)+' L'+(x+a*v)+' '+(y+b*v))
- if(b<0)note(x+18,y-322,176,i?'We select':'AI selects','action')
- if(b>0)note(x+15,y+123,158,'Fold','action')
+ if(b<0)note(x+27,y-357,176,i?'We select':'AI selects','action')
+ if(b>0)note(x+24,y+150,158,'Fold','action')
  })
- note(x+138,y-192,225,i?'Can we build it?':'Check the openings.','memo')
- note(x+138,y-150,208,i?'Check the frame, joints and available sheets.':'Check all four walls together.','fine')
+ note(x+150,y-221,225,i?'Can we build it?':'Check the openings.','memo')
+ note(x+150,y-175,208,i?'Check the frame, joints and available sheets.':'Check all four walls together.','fine')
 }
 board.insertAdjacentHTML('afterbegin','<svg class="wire" width="1" height="1" aria-hidden="true"><defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 1L7 4L0 7" fill="none" stroke="#333"/></marker></defs><g id="lines"></g></svg>')
 cluster(0,0,0)
-cluster(880,880,1)
-note(-719,-722,475,'Konnichian','action')
-for(let j=0;j<4;j++){face(0,j,-666+j*104,-632,100);face(1,j,-666+j*104,-551,41)}
-note(-719,-513,365,'Four elevations + masks','sub')
-line('M-375 -519V-461')
-photo('training',-715,-420,186,124,'Training set').style.filter='invert(1) brightness(2.4) invert(1)'
-note(-798,-336,270,'Train on 24 elevations<br>from six tea houses.','memo')
-line('M-617 -429H-556')
-note(-798,-265,285,'Training data is shared across all four directions.','fine')
-note(321,-473,350,'East / prompt I','sub')
-note(321,-444,332,'“2 openings, shoji upper,<br>shoji lower”','memo')
-note(321,-396,332,'Preserve the outline with a mask.','fine')
-line('M135 96L468 429')
-note(206,91,161,'Keep all four<br>elevations.','memo')
-photo('1059',246,477,119,135,'Materials')
-line('M313 469H346')
-note(201,558,274,'Use materials we can<br>buy locally.','memo')
-note(201,622,277,'Steel pipes, plywood and corrugated polycarbonate sheets.','fine')
-line('M1014 979L1180 1145')
-note(1155,1000,259,'Draw the frame.','memo')
-photo('plan',1186,1250,142,186,'Plan')
-photo('frame',1364,1250,157,193,'Frame and panels')
-line('M1444 1240H1489')
-photo('1071',1570,1240,145,150,'Assembly')
-line('M1570 1327V1378H1320V1419')
-note(1391,1343,128,'Build','action')
-photo('1579',1320,1550,379,238,'New tea house')
-photo('1314',1630,1547,188,268,'Tea ceremony')
-note(1130,1690,550,'New tea house · Matsugasaki Festival, 2025','caption')
+cluster(964,964,1)
+note(-763,-834,475,'Konnichian','action')
+for(let j=0;j<4;j++){face(0,j,-712+j*119,-729,100);face(1,j,-712+j*119,-636,41)}
+note(-763,-585,365,'Four elevations + masks','sub')
+line('M-385 -592V-500')
+photo('training',-792,-457,186,124,'Training set').style.filter='invert(1) brightness(2.4) invert(1)'
+note(-879,-366,270,'Train on 24 elevations<br>from six tea houses.','memo')
+line('M-676 -457H-575')
+note(-879,-284,285,'Training data is shared across all four directions.','fine')
+note(321,-542,350,'East / prompt I','sub')
+note(321,-506,332,'“2 openings, shoji upper,<br>shoji lower”','memo')
+note(321,-431,332,'Preserve the outline with a mask.','fine')
+line('M152 112L519 479')
+note(231,90,161,'Keep all four<br>elevations.','memo')
+photo('1059',294,525,119,135,'Materials')
+line('M374 525H423')
+note(234,622,274,'Use materials we can<br>buy locally.','memo')
+note(234,700,277,'Steel pipes, plywood and corrugated polycarbonate sheets.','fine')
+line('M1114 1074L1270 1230')
+note(1280,1090,259,'Draw the frame.','memo')
+photo('plan',1280,1350,142,186,'Plan')
+photo('frame',1489,1350,157,193,'Frame and panels')
+line('M1587 1350H1664')
+photo('1071',1758,1350,145,150,'Assembly')
+line('M1758 1448V1530H1410V1590')
+note(1548,1476,128,'Build','action')
+photo('1579',1410,1745,379,238,'New tea house')
+photo('1314',1747,1745,188,268,'Tea ceremony')
+note(1221,1914,550,'New tea house · Matsugasaki Festival, 2025','caption')
 </script><script src="move.js"></script></html>
