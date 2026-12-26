@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI Tea House — Process diagram</title>
+<link rel="stylesheet" href="type.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#161616;font:14px Inter,Arial,sans-serif;overflow:hidden}
+#canvas{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:radial-gradient(circle,rgba(0,0,0,var(--dots,.07)) .8px,transparent 1px) 0 0/20px 20px}
+#canvas:active{cursor:grabbing}
+#board{position:absolute;transform-origin:0 0}
+#board>*{position:absolute}
+button,a{color:inherit;font:inherit;background:none;border:none;padding:0;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #0171c5}
+nav{position:fixed;bottom:max(18px,calc(env(safe-area-inset-bottom) + 8px));left:50%;transform:translateX(-50%);display:flex;gap:16px;padding:6px 8px;background:#fff;border-radius:11px;box-shadow:0 2px 7px rgb(0 0 0 / 14%),0 1px 3px rgb(0 0 0 / 9%)}
+nav :is(a,button){display:grid;place-items:center;position:relative;width:28px;height:28px;border-radius:5px;color:#191919}
+nav :is(a,button)::after{content:"";position:absolute;inset:-8px}
+nav svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){nav :is(a,button):hover{background:#f2f2f2}}
+nav :is(a,button:enabled):active,#fit[aria-pressed="true"]{background:#0171c5;color:white}
+#board button{cursor:zoom-in}
+.photo,.group{background:white center/contain no-repeat;mix-blend-mode:multiply}
+.group{display:grid}
+.group:before{content:'';position:absolute;inset:0;pointer-events:none;background:var(--src) center/cover}
+.light:before{filter:invert(1) brightness(var(--ink,4)) invert(1)}
+.group button{position:relative}
+@media(hover:hover){.group button:hover,.photo:hover{outline:1.5px solid #0171c5}}
+.title{font-size:34px;font-weight:680;letter-spacing:-1px;text-align:left}
+.caption,.fine,.dir,.tag{font:20px/1.3 recursive,monospace;pointer-events:none}
+.dir{text-align:center;font:580 19px Inter,sans-serif}
+.fine{font-size:13px;transition:opacity .2s;opacity:var(--detail);color:#333}
+.tag{font-size:19px;text-align:center;background:white}
+.caption{font-size:21px}
+.wire{overflow:visible;pointer-events:none}
+#detail{position:fixed;top:max(16px,env(safe-area-inset-top));left:10px;font:12px recursive,monospace;background:white;padding:6px;pointer-events:none}
+#detail:empty{display:none}
+.action,.direction{font:560 23px/1.2 Inter,sans-serif}
+.direction{font-size:20px}
+.memo,.sub{font:20px/1.35 recursive,sans-serif;color:#333}
+.sub{font-size:17px}
+.memo{font-style:italic}
+.title{font-size:31px;text-align:center}
+#board div:not(.group){pointer-events:none}
+#undo:disabled{opacity:.3;cursor:default;background:none}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+</style>
+<main id="canvas" aria-label="Zoomable tea house process"><div id="board"></div></main>
+<nav aria-label="Diagram controls">
+<a href="../" title="Back to AI Tea House" aria-label="Back to AI Tea House"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M17.5 10H2.5M9 3.5 2.5 10 9 16.5"/></svg></a>
+<button id="undo" disabled title="Previous view" aria-label="Previous view"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7.5 2.5 2.5 7.5l5 5M3 7.5h9a4.8 4.8 0 0 1 0 9.6H9"/></svg></button>
+<button id="fit" aria-pressed="false" aria-label="Fit diagram" title="Fit diagram"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2.5 7V2.5H7 M13 2.5H17.5V7 M17.5 13V17.5H13 M7 17.5H2.5V13"/></svg></button>
+</nav>
+<div id="detail"></div>
+<script>
+const $=id=>document.getElementById(id),board=$('board'),canvas=$('canvas')
+const extent=[487,558,2800,2870],groups=[]
+const names=['East','West','South','North']
+function add(x,y,w,h,cls,html='',fn){
+ const el=document.createElement(fn?'button':'div')
+ el.className=cls;Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
+ el.innerHTML=html;board.append(el)
+ if(fn)el.onclick=()=>choose(el,fn)
+ return el
+}
+function photo(id,x,y,w,h,name){
+ let el=add(x-w/2,y-h/2,w,h,'photo','',()=>focusBox(x,y,w,h,Math.max(w,h)>145?.52:.31))
+ el.style.backgroundImage='url('+id+'.webp)';el.setAttribute('aria-label',name);return el
+}
+function face(row,j,x,y,s){
+ let el=photo('faces',x,y,s,s,names[j]+' '+['elevation','mask','AI selection','human selection'][row])
+ el.style.backgroundSize='400% 400%';el.style.backgroundPosition=j*100/3+'% '+row*100/3+'%'
+}
+function line(d,dash=false){
+ $('lines').insertAdjacentHTML('beforeend','<path d="'+d+'" stroke="'+(dash?'#858585':'#222')+'" stroke-width="'+(dash?1.45:1.95)+'"  fill="none" '+(dash?'stroke-dasharray="6 6"':'')+' marker-end="url(#tip)"/>')
+}
+function grid(n,j,x,y){
+ const w=n*32,stage=n===10?'I':'II',label='Generation '+stage+' · '+names[j]
+ groups.push({x,y,w,n,label})
+ const el=add(x-w/2,y-w/2,w,w,'group'+(n===10?' light':''))
+ el.style.setProperty('--src','url(g'+n+'-'+j+'.webp)')
+ el.style.gridTemplateColumns='repeat('+n+',1fr)'
+ for(let k=0;k<n*n;k++){
+ const btn=document.createElement('button');btn.tabIndex=k===0?0:-1
+ btn.setAttribute('aria-label',label+' '+(k+1))
+ btn.onclick=()=>{
+ const side=Math.min(innerWidth-22,innerHeight-96)
+ if(stack.at(-1)?.key===btn)choose(btn,()=>{})
+ else if(w*z<side*.53)choose(el,()=>focusBox(x,y,w,w,.74))
+ else choose(btn,()=>focusBox(x-w/2+k%n*32+16,y-w/2+Math.floor(k/n)*32+16,32,32,.29))
+ }
+ el.append(btn)
+ }
+}
+function note(x,y,w,msg,cls='caption'){
+ add(x,y,w,0,cls,msg)
+}
+function label(x,y,w,t){
+ add(x-w/2,y-14,w,28,'tag',t)
+}
+function cluster(x,y,i){
+ const n=i?5:10,r=i?502:582,h=n*16,stage=i?'II':'I'
+ photo(i?'paper':'1198',x,y-12,248,172,'Okoshi-ezu '+stage)
+ label(x,y+104,210,'Paper model '+stage)
+ const start=i?439:457
+ const ax=x-start,ay=y-start
+ add(ax-128,ay-25,256,50,'title','Generate '+stage,()=>focusBox(ax,ay,556,520,.83))
+ note(ax-109,ay+36,272,i?'Gemini · 4 × 25 shown':'Stable Diffusion · 4 × 100','sub')
+ // Shared inputs fan out to every elevation. Selected drawings converge on the model.
+ 
+ line('M'+(ax+121)+' '+ay+'H'+(x-h-21),true)
+ line('M'+ax+' '+(ay+79)+'V'+(y-h-21),true)
+ const corner=376
+ const fork=x-corner,level=y-corner
+ line('M'+(ax+61)+' '+(ay+73)+'L'+fork+' '+level+'H'+(x-11)+'M'+(x+11)+' '+(y-corner)+'H'+(x+r)+'V'+(y-h-21),true)
+ line('M'+fork+' '+level+'V'+(y-11)+'M'+(x-corner)+' '+(y+11)+'V'+(y+r)+'H'+(x-h-9),true)
+ ;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b],j)=>{
+ const X=x+a*r,Y=y+b*r
+ grid(n,j,X,Y)
+ note(X-h,Y-h-44,130,names[j],'direction')
+ face(i?3:2,j,x+266*a,y+266*b,118)
+ for(const [u,v] of [[r-h-15,335],[200,a?143:(b>0?137:115)]])
+ line('M'+(x+a*u)+' '+(y+b*u)+' L'+(x+a*v)+' '+(y+b*v))
+ if(b<0)note(x+27,y-357,176,i?'We select':'AI selects','action')
+ if(b>0)note(x+24,y+150,158,'Fold','action')
+ })
+ note(x+150,y-221,225,i?'Can we build it?':'Check the openings.','memo')
+ note(x+150,y-175,208,i?'Check the frame, joints and available sheets.':'Check all four walls together.','fine')
+}
+board.insertAdjacentHTML('afterbegin','<svg class="wire" width="1" height="1" aria-hidden="true"><defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 1L7 4L0 7" fill="none" stroke="#333"/></marker></defs><g id="lines"></g></svg>')
+cluster(0,0,0)
+cluster(964,964,1)
+note(-763,-834,475,'Konnichian','action')
+for(let j=0;j<4;j++){face(0,j,-712+j*119,-729,100);face(1,j,-712+j*119,-636,41)}
+note(-763,-585,365,'Four elevations + masks','sub')
+line('M-385 -592V-500')
+photo('training',-792,-457,186,124,'Training set').style.filter='invert(1) brightness(2.4) invert(1)'
+note(-879,-366,270,'Train on 24 elevations<br>from six tea houses.','memo')
+line('M-676 -457H-575')
+note(-879,-284,285,'Training data is shared across all four directions.','fine')
+note(321,-542,350,'East / prompt I','sub')
+note(321,-506,332,'“2 openings, shoji upper,<br>shoji lower”','memo')
+note(321,-431,332,'Preserve the outline with a mask.','fine')
+line('M152 112L519 479')
+note(231,90,161,'Keep all four<br>elevations.','memo')
+photo('1059',294,525,119,135,'Materials')
+line('M374 525H423')
+note(234,622,274,'Use materials we can<br>buy locally.','memo')
+note(234,700,277,'Steel pipes, plywood and corrugated polycarbonate sheets.','fine')
+line('M1114 1074L1270 1230')
+note(1280,1090,259,'Draw the frame.','memo')
+photo('plan',1280,1350,142,186,'Plan')
+photo('frame',1489,1350,157,193,'Frame and panels')
+line('M1587 1350H1664')
+photo('1071',1758,1350,145,150,'Assembly')
+line('M1758 1448V1530H1410V1590')
+note(1548,1476,128,'Build','action')
+photo('1579',1410,1745,379,238,'New tea house')
+photo('1314',1747,1745,188,268,'Tea ceremony')
+note(1221,1914,550,'New tea house · Matsugasaki Festival, 2025','caption')
+</script><script src="move.js"></script></html>
