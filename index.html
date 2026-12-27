@@ -208,7 +208,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 *{box-sizing:border-box}
 body{margin:0;background:white;color:#151515;font:15px/1.5 "Inter","Helvetica Neue",Helvetica,Arial,sans-serif}
 main{height:100dvh;display:grid;place-items:center;overflow:auto}
-article{position:relative;width:min(100%,816px);height:min(94dvh,630px);min-height:355px;isolation:isolate}
+article{position:relative;width:100%;height:min(94dvh,630px);min-height:355px;isolation:isolate}
 article svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#202020;stroke-width:1.1;pointer-events:none}
 .rule{position:absolute;left:var(--inset);border-top:1px solid #e8e8e8}
 h2{position:absolute;transform:translateY(-50%);left:2%;margin:0;font-size:13px;letter-spacing:.02em;line-height:1.5}
@@ -299,11 +299,7 @@ figcaption{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;fo
 article .dataset{border-radius:40px;border:1px dashed #555;font-size:calc(var(--text)*.94)}
 article button{line-height:1.16}
 article{height:100%;width:100%;min-height:0}
-.plate{margin:0;display:grid;width:min(100%,816px);height:min(95dvh,698px);grid-template-rows:minmax(0,1fr) auto;gap:5px}
-/* Share 30% of extra width between the diagram columns on wider screens. */
-@media(min-width:816px) and (min-height:470px){
- .plate{width:min(100%,calc(816px + (100vw - 816px) * .3),1040px)}
-}
+.plate{margin:0;display:grid;width:100%;height:min(95dvh,698px);grid-template-rows:minmax(0,1fr) auto;gap:5px}
 .credits{display:block;font-family:"recursive","Helvetica Neue",Helvetica,Arial,sans-serif;margin:0 var(--inset);text-align:left;font-size:11px;line-height:1.45;color:#333}
 .credits h1{font-size:1.13em;line-height:1.3;margin:0 0 .3em;color:#151515}
 .credits time{font-weight:430}
@@ -316,14 +312,14 @@ article{height:100%;width:100%;min-height:0}
  .credits .design{display:block}
 }
 @media(max-height:469px){
- .plate{width:min(100%,816px);min-width:610px;min-height:350px;height:98dvh;gap:0}
+ .plate{min-width:610px;min-height:350px;height:98dvh;gap:0}
  .credits{font-size:10px;line-height:1.25}
  .credits h1{margin-bottom:1px}
 }
 h2{font-size:calc(var(--act)*.94);font-weight:430;color:#666;transform:translate(-50%,-50%)}
 .verb{text-align:center;white-space:pre}
 article h2{transform:translateY(-50%);line-height:1}
-@media(max-width:609px) and (min-height:470px){article h2{writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg)}}
+@media(max-width:680px) and (min-height:470px){article h2{writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg)}}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 </style>
 <main>
@@ -391,7 +387,7 @@ const main=document.querySelector('main'),leader=document.querySelector('#leader
 function positionScans(){
  const bounds=chart.getBoundingClientRect(),web=nodes[8].getBoundingClientRect()
  const x=bounds.left+parseFloat(nodes[7].style.left)
- const pad=Math.max(12,bounds.width*.036)
+ const pad=bounds.width<610?Math.max(12,bounds.width*.036):bounds.width*.028
  const gap=innerHeight<500?19:29
  const bottom=web.top-gap
  const height=Math.min(450,Math.max(220,bottom-Math.max(10,bounds.top+14)))
@@ -432,23 +428,15 @@ function positionNote(){
  note.style.height="auto"
  const r=nodes[active].getBoundingClientRect()
  const w=document.documentElement.clientWidth,h=window.innerHeight
- const pad=Math.min(28,Math.round(w*.055)),gap=active===7 && h<600?24:38
- const sideSpace=Math.max(r.left,w-r.right)-pad-gap
- const lateral=sideSpace>=370 || (h<470 && sideSpace>=260)
- const width=Math.min(lateral?sideSpace:w-2*pad,active<3||active===4?356:458)
- const x=r.left+r.width/2,y=r.top+r.height/2
- const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
- if(lateral){
-  const right=x<=w/2
-  Object.assign(note.style,{width:width+'px',maxHeight:h-2*pad+'px',left:(right?r.right+gap:r.left-gap-width)+'px'})
-  note.style.top=clamp(y-note.offsetHeight/2,pad,h-pad-note.offsetHeight)+'px'
-  Object.assign(leader.style,{width:gap-16+'px',height:'1px',top:y+'px',left:(right?r.right+8:r.left-gap+8)+'px'})
- }else{
-  const below=y<h/2,room=(below?h-r.bottom:r.top)-pad-gap
-  Object.assign(note.style,{width:width+'px',maxHeight:Math.max(80,room)+'px',left:clamp(x-width/2,pad,w-pad-width)+'px'})
-  note.style.top=(below?r.bottom+gap:r.top-gap-note.offsetHeight)+'px'
-  Object.assign(leader.style,{height:gap-16+'px',width:'1px',left:x+'px',top:(below?r.bottom+8:r.top-gap+8)+'px'})
- }
+ const pad=Math.min(28,Math.round(w*.055)),gap=h<470?24:38
+ const width=Math.min(w-2*pad,active<3||active===4?356:458)
+ const x=r.left+r.width/2
+ const below=h-r.bottom>=r.top
+ const room=(below?h-r.bottom:r.top)-pad-gap
+ const left=Math.max(pad,Math.min(x-width/2,w-pad-width))
+ Object.assign(note.style,{width:width+'px',maxHeight:Math.max(0,room)+'px',left:left+'px'})
+ note.style.top=(below?r.bottom+gap:r.top-gap-note.offsetHeight)+'px'
+ Object.assign(leader.style,{height:gap-16+'px',width:'1px',left:x+'px',top:(below?r.bottom+8:r.top-gap+8)+'px'})
 }
 function select(i){
  active=i
@@ -503,11 +491,14 @@ function draw(){
  const size=Math.min(mobile?14:15,Math.max(11,w/(mobile?31:28)),Math.max(11,h*.024))
  const box=Math.min(114,w*.242),ht=Math.min(46,Math.max(mobile?44:34,h*.075))
  const dia=Math.min(100,Math.max(mobile?68:66,h*.143),w*.244)
- const mid=w/2,left=w*(mobile ? .20 : .23),right=w-left
+ // Keep all three axes evenly spaced around the centre.
+ const mid=w/2
+ // Keep the page edges fixed while easing the outer axes inward on wide screens.
+ const left=w*.20+Math.min(w*.04,Math.max(0,w-610)*.08),right=w-left
  const a=h*(tight ? .195 : .187), d=h*.886, step=(d-a)/3, b=a+step+(tight?24:0), c=(b+d)/2
  const pitch=right-mid, plan=mid+pitch*.5
  const coords=[[left,a],[mid,a],[right,a],[left,b],[plan,b],[left,c],[mid,c],[right,c],[mid,d],[left,d]]
- const inset=mobile?Math.max(10,w*.028):Math.round(w*.045)
+ const inset=Math.max(10,w*.028)
  chart.parentElement.style.setProperty('--inset',inset+'px')
  const css=chart.style
  css.setProperty("--scan-drop",(d-c)+"px")
@@ -545,18 +536,32 @@ function draw(){
  verb(left,(c+d)/2,'Train')
  line([[left+B,c],[mid-B,c]])
  const up=mid-Math.min(box*.285,R*.76)
- const port=Math.min(box*.32,pitch*.25)
- const side=Math.min(R*.70,pitch/2-port)
- const down=mid+side,build=right-side
  const bottom=x=>a+Math.sqrt(R*R-x*x)
- const join=v+Math.min(16,(b-H-v)*.55)
+
  line([[up,c-H],[up,bottom(mid-up)]])
  verb(up,y,'Fold')
  verb(up,b,mobile?'Test &\nselect':'Test & select')
- line([[down,bottom(side)],[down,join],[plan-port,join],[plan-port,b-H]])
- verb(down,v,'Reinterpret')
- line([[plan+port,b-H],[plan+port,join],[build,join],[build,bottom(side)]])
- verb(build,v,'Build')
+ // Route through the midpoint of each clear horizontal gap.
+ const gapX=plan-mid-R-B
+ if(gapX>=24){
+  const reinterpretX=mid+R+gapX/2,buildX=right-R-gapX/2
+  line([[mid+R,a],[reinterpretX,a],[reinterpretX,b],[plan-B,b]])
+  line([[plan+B,b],[buildX,b],[buildX,a],[right-R,a]])
+  verb(reinterpretX,v,'Reinterpret')
+  verb(buildX,v,'Build')
+ }else{
+  // Keep the direct paths when the arrowheads cannot fit beside Plans.
+  const run=plan-mid,rise=b-a
+  const circleT=R/Math.hypot(run,rise)
+  const boxT=Math.min(B/run,H/rise)
+  for(const dir of [1,-1]){
+   const origin=dir===1?mid:right
+   const circlePoint=[origin+dir*run*circleT,a+rise*circleT]
+   const planPoint=[plan-dir*run*boxT,b-rise*boxT]
+   line(dir===1?[circlePoint,planPoint]:[planPoint,circlePoint])
+   verb((origin+plan)/2,v,dir===1?'Reinterpret':'Build')
+  }
+ }
  const dx=mobile?box*.17:0
  line([[right+dx,bottom(dx)],[right+dx,c-H]])
  verb(right+dx,y,'Scan')
