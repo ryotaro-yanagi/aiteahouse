@@ -208,7 +208,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 *{box-sizing:border-box}
 body{margin:0;background:white;color:#151515;font:15px/1.5 "Inter","Helvetica Neue",Helvetica,Arial,sans-serif}
 main{height:100dvh;display:grid;place-items:center;overflow:auto}
-article{position:relative;width:min(100%,816px);height:min(94dvh,630px);min-height:355px;isolation:isolate}
+article{position:relative;width:100%;height:min(94dvh,630px);min-height:355px;isolation:isolate}
 article svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#202020;stroke-width:1.1;pointer-events:none}
 .rule{position:absolute;left:var(--inset);border-top:1px solid #e8e8e8}
 h2{position:absolute;transform:translateY(-50%);left:2%;margin:0;font-size:13px;letter-spacing:.02em;line-height:1.5}
@@ -299,11 +299,7 @@ figcaption{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;fo
 article .dataset{border-radius:40px;border:1px dashed #555;font-size:calc(var(--text)*.94)}
 article button{line-height:1.16}
 article{height:100%;width:100%;min-height:0}
-.plate{margin:0;display:grid;width:min(100%,816px);height:min(95dvh,698px);grid-template-rows:minmax(0,1fr) auto;gap:5px}
-/* Share 75% of extra width between the diagram columns on wider screens. */
-@media(min-width:816px) and (min-height:470px){
- .plate{width:min(100%,calc(816px + (100vw - 816px) * .75),1400px)}
-}
+.plate{margin:0;display:grid;width:100%;height:min(95dvh,698px);grid-template-rows:minmax(0,1fr) auto;gap:5px}
 .credits{display:block;font-family:"recursive","Helvetica Neue",Helvetica,Arial,sans-serif;margin:0 var(--inset);text-align:left;font-size:11px;line-height:1.45;color:#333}
 .credits h1{font-size:1.13em;line-height:1.3;margin:0 0 .3em;color:#151515}
 .credits time{font-weight:430}
@@ -316,14 +312,14 @@ article{height:100%;width:100%;min-height:0}
  .credits .design{display:block}
 }
 @media(max-height:469px){
- .plate{width:min(100%,816px);min-width:610px;min-height:350px;height:98dvh;gap:0}
+ .plate{min-width:610px;min-height:350px;height:98dvh;gap:0}
  .credits{font-size:10px;line-height:1.25}
  .credits h1{margin-bottom:1px}
 }
 h2{font-size:calc(var(--act)*.94);font-weight:430;color:#666;transform:translate(-50%,-50%)}
 .verb{text-align:center;white-space:pre}
 article h2{transform:translateY(-50%);line-height:1}
-@media(max-width:609px) and (min-height:470px){article h2{writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg)}}
+@media(max-width:680px) and (min-height:470px){article h2{writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg)}}
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 </style>
 <main>
@@ -391,7 +387,7 @@ const main=document.querySelector('main'),leader=document.querySelector('#leader
 function positionScans(){
  const bounds=chart.getBoundingClientRect(),web=nodes[8].getBoundingClientRect()
  const x=bounds.left+parseFloat(nodes[7].style.left)
- const pad=Math.max(12,bounds.width*.036)
+ const pad=bounds.width<610?Math.max(12,bounds.width*.036):bounds.width*.028
  const gap=innerHeight<500?19:29
  const bottom=web.top-gap
  const height=Math.min(450,Math.max(220,bottom-Math.max(10,bounds.top+14)))
@@ -495,11 +491,12 @@ function draw(){
  const size=Math.min(mobile?14:15,Math.max(11,w/(mobile?31:28)),Math.max(11,h*.024))
  const box=Math.min(114,w*.242),ht=Math.min(46,Math.max(mobile?44:34,h*.075))
  const dia=Math.min(100,Math.max(mobile?68:66,h*.143),w*.244)
- const mid=w/2,left=w*(mobile ? .20 : .23),right=w-left
+ // The same three axes span the viewport at every width.
+ const mid=w/2,left=w*.20,right=w-left
  const a=h*(tight ? .195 : .187), d=h*.886, step=(d-a)/3, b=a+step+(tight?24:0), c=(b+d)/2
  const pitch=right-mid, plan=mid+pitch*.5
  const coords=[[left,a],[mid,a],[right,a],[left,b],[plan,b],[left,c],[mid,c],[right,c],[mid,d],[left,d]]
- const inset=mobile?Math.max(10,w*.028):Math.round(w*.045)
+ const inset=Math.max(10,w*.028)
  chart.parentElement.style.setProperty('--inset',inset+'px')
  const css=chart.style
  css.setProperty("--scan-drop",(d-c)+"px")
