@@ -541,16 +541,26 @@ function draw(){
  line([[up,c-H],[up,bottom(mid-up)]])
  verb(up,y,'Fold')
  verb(up,b,mobile?'Test &\nselect':'Test & select')
- // Connect centres directly, stopping just outside the circle and rectangle.
- const run=plan-mid,rise=b-a
- const circleT=R/Math.hypot(run,rise)
- const boxT=Math.min(B/run,H/rise)
- for(const dir of [1,-1]){
-  const origin=dir===1?mid:right
-  const circlePoint=[origin+dir*run*circleT,a+rise*circleT]
-  const planPoint=[plan-dir*run*boxT,b-rise*boxT]
-  line(dir===1?[circlePoint,planPoint]:[planPoint,circlePoint])
-  verb((origin+plan)/2,v,dir===1?'Reinterpret':'Build')
+ // Route through the midpoint of each clear horizontal gap.
+ const gapX=plan-mid-R-B
+ if(gapX>=24){
+  const reinterpretX=mid+R+gapX/2,buildX=right-R-gapX/2
+  line([[mid+R,a],[reinterpretX,a],[reinterpretX,b],[plan-B,b]])
+  line([[plan+B,b],[buildX,b],[buildX,a],[right-R,a]])
+  verb(reinterpretX,v,'Reinterpret')
+  verb(buildX,v,'Build')
+ }else{
+  // Keep the direct paths when the arrowheads cannot fit beside Plans.
+  const run=plan-mid,rise=b-a
+  const circleT=R/Math.hypot(run,rise)
+  const boxT=Math.min(B/run,H/rise)
+  for(const dir of [1,-1]){
+   const origin=dir===1?mid:right
+   const circlePoint=[origin+dir*run*circleT,a+rise*circleT]
+   const planPoint=[plan-dir*run*boxT,b-rise*boxT]
+   line(dir===1?[circlePoint,planPoint]:[planPoint,circlePoint])
+   verb((origin+plan)/2,v,dir===1?'Reinterpret':'Build')
+  }
  }
  const dx=mobile?box*.17:0
  line([[right+dx,bottom(dx)],[right+dx,c-H]])
