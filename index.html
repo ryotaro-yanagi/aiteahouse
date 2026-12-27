@@ -491,8 +491,10 @@ function draw(){
  const size=Math.min(mobile?14:15,Math.max(11,w/(mobile?31:28)),Math.max(11,h*.024))
  const box=Math.min(114,w*.242),ht=Math.min(46,Math.max(mobile?44:34,h*.075))
  const dia=Math.min(100,Math.max(mobile?68:66,h*.143),w*.244)
- // The same three axes span the viewport at every width.
- const mid=w/2,left=w*.20,right=w-left
+ // Keep all three axes evenly spaced around the centre.
+ const mid=w/2
+ // Keep the page edges fixed while easing the outer axes inward on wide screens.
+ const left=w*.20+Math.min(w*.04,Math.max(0,w-610)*.08),right=w-left
  const a=h*(tight ? .195 : .187), d=h*.886, step=(d-a)/3, b=a+step+(tight?24:0), c=(b+d)/2
  const pitch=right-mid, plan=mid+pitch*.5
  const coords=[[left,a],[mid,a],[right,a],[left,b],[plan,b],[left,c],[mid,c],[right,c],[mid,d],[left,d]]
@@ -534,18 +536,22 @@ function draw(){
  verb(left,(c+d)/2,'Train')
  line([[left+B,c],[mid-B,c]])
  const up=mid-Math.min(box*.285,R*.76)
- const port=Math.min(box*.32,pitch*.25)
- const side=Math.min(R*.70,pitch/2-port)
- const down=mid+side,build=right-side
  const bottom=x=>a+Math.sqrt(R*R-x*x)
- const join=v+Math.min(16,(b-H-v)*.55)
+
  line([[up,c-H],[up,bottom(mid-up)]])
  verb(up,y,'Fold')
  verb(up,b,mobile?'Test &\nselect':'Test & select')
- line([[down,bottom(side)],[down,join],[plan-port,join],[plan-port,b-H]])
- verb(down,v,'Reinterpret')
- line([[plan+port,b-H],[plan+port,join],[build,join],[build,bottom(side)]])
- verb(build,v,'Build')
+ // Connect centres directly, stopping just outside the circle and rectangle.
+ const run=plan-mid,rise=b-a
+ const circleT=R/Math.hypot(run,rise)
+ const boxT=Math.min(B/run,H/rise)
+ for(const dir of [1,-1]){
+  const origin=dir===1?mid:right
+  const circlePoint=[origin+dir*run*circleT,a+rise*circleT]
+  const planPoint=[plan-dir*run*boxT,b-rise*boxT]
+  line(dir===1?[circlePoint,planPoint]:[planPoint,circlePoint])
+  verb((origin+plan)/2,v,dir===1?'Reinterpret':'Build')
+ }
  const dx=mobile?box*.17:0
  line([[right+dx,bottom(dx)],[right+dx,c-H]])
  verb(right+dx,y,'Scan')
